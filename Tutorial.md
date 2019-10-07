@@ -157,7 +157,7 @@ Executing the `Liveness1` command yields a counterexample, however. The Electrum
 * An abstract view of the structure of trace is shown above in the center. Here, the trace is in its initial state `0` and the next state is this very same state, which will actually loop forever.
 * The 5 buttons in the tool bar allow the exploration of the trace. The last two simply allow navigating the trace forward or backward (also achievable by clicking in a state of the trace). The other operations explore alternative configurations (static component), initial states, or fork the trace in the focused transition (i.e., alternative next state).
 
-![`Liveness1` instance visualization](https://raw.githubusercontent.com/wiki/haslab/Electrum/liveness1.png)
+![`Liveness1` instance visualization](images/liveness1.png)
 
 All in all, this counterexample is an infinite trace made of a single state. As in Alloy, you may iterate over counterexamples, in which case you may end up guessing that the problem is that nothing prevents the processes from doing nothing endlessly. This is a classical problem with liveness properties.
 
