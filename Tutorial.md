@@ -93,7 +93,7 @@ This fact introduces three new Electrum constructs:
 
 #### Past operators
 
- We could also have used past operators here to make the specification a bit easier to read (with `previous` to consider the preceding instant), but there is -at the time of writing- a bug with past operators, so better avoid using them for the time being.
+ We could also have used past operators here to make the specification a bit easier to read (with `before` to consider the preceding instant), but there is -at the time of writing- a bug with past operators, so better avoid using them for the time being.
 
 ### Events
 
@@ -151,10 +151,11 @@ assert Liveness1 { some Process => eventually some elected }
 check Liveness1 for 3 but 20 Time
 ```
 
-Executing the `Liveness1` command yields a counterexample, however. The Electrum Visualizer is an extended version of the Alloy one. As you can see in the picture (red rectangle), some specific information and exploration means were added:
+Executing the `Liveness1` command yields a counterexample, however. The Electrum Visualizer is an extended version of the Alloy one. As you can see in the picture, some specific information and exploration means were added:
 
-* In the rightmost part, you can explore the instance trace being visualized. Here, the trace is in its initial state (`Time0`) and the next state is this very instant (this is what `>0` tells you).
-* Furthermore, the leftmost message tells you that the suffix starts in this very state and loops back to itself.
+* Two states are shown side-by-side, allowing a better interpretation of the trace.
+* An abstract view of the structure of trace is shown above in the center. Here, the trace is in its initial state `0` and the next state is this very same state, which will actually loop forever.
+* The 5 buttons in the tool bar allow the exploration of the trace. The last two simply allow navigating the trace forward or backward (also achievable by clicking in a state of the trace). The other operations explore alternative configurations (static component), initial states, or fork the trace in the focused transition (i.e., alternative next state).
 
 ![`Liveness1` instance visualization](https://raw.githubusercontent.com/wiki/haslab/Electrum/liveness1.png)
 
