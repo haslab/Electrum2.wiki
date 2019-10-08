@@ -4,7 +4,7 @@
 
 # Exercises
 * [Trash](Trash)
-* [Leader Election](LeaderElection)
+* [Leader election](Leader-election)
 
 # Case studies
 * [ERTMS](ERTMS)
