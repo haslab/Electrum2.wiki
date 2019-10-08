@@ -64,7 +64,7 @@ fact TTDReports {
 -- the TTD information is considered safe (§3.1.1.5, ASM5), although communication may have delays (§4.5.1.3.5).
 fun occupied : set TTD {
 	{t:TTD | t in Reports implies some VSSs[t] & Train.pos 
-				       else previous some VSSs[t] & Train.pos }
+				       else before some VSSs[t] & Train.pos }
 }
 
 -- available trains, always positioned in the track.
@@ -80,15 +80,25 @@ fun pos : Train -> VSS { pos_rear + pos_front }
 -- whether each train is currently on a mission, as entailed by SoM/EoM events (§4.2.1.1).
 -- this is not the same as disconnected (§4.2.1.1), that has either ended a mission or mute timer expired.
 -- additionally, the trackside may be unaware of the train at all (for the reference, typically during splits)
-var sig MissionStarted,MissionEnded,UnknownTrain extends Train {}
+var sig MissionStarted,MissionEnded,UnknownTrain in Train {}
+fact {
+	always {
+		no MissionStarted & MissionEnded 
+		no MissionStarted & UnknownTrain
+		no MissionEnded & UnknownTrain
+	}
+}
 -- whether each train report PTD information in each instant, which always contain front end information (§1.2.1.1).
 -- models possible delays on PTD reports, but not yet necessarily represents a disconnected train (§4.2.1.1).
-var sig Reporting extends MissionStarted {}
+var sig Reporting in MissionStarted {}
 -- whether each train reports PTD rear information (§1.2.1.1/§1.2.3.1).
 -- trains may report integrity confirmed (§3.3.3) or integrity lost (§3.5) (for simplicity, will also represent "changed 
 -- train length" events (§3.5) (see Scenario 2)).
 -- outside these are trains not reporting any integrity information, not yet necessarily treated as non-integer (§3.5.1.3).
-var sig IntegrityConfirmed,IntegrityLost extends Reporting {}	
+var sig IntegrityConfirmed,IntegrityLost in Reporting {}	
+fact {
+	always no IntegrityConfirmed & IntegrityLost
+}
 
 -- the model assumes that front and rear information may be received simultaneously, although 
 -- even in such cases the front report should be processed before the rear one (§3.3.1.2).

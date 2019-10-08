@@ -536,7 +536,7 @@ pred n07 [v:VSS] {
 pred n07A [v:VSS] {
 	-- train with mute timer expired or EoM
 	-- train on VSS
-	some tr:(knownTrain[v])' | tr in mute_timer' || previous eom[tr] 
+	some tr:(knownTrain[v])' | tr in mute_timer' || before eom[tr] 
 }
 
 pred n07B [v:VSS] {
@@ -557,7 +557,7 @@ pred n08 [v:VSS] {
 pred n08A [v:VSS] {
 	-- train on VSS
 	some tr: knownTrain[v] |
-		(tr in integrity_timer && (previous tr not in integrity_timer))
+		(tr in integrity_timer && (before tr not in integrity_timer))
 }
 
 pred n08B [v:VSS] {
