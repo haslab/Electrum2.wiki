@@ -47,5 +47,5 @@ fact transitions {
 }
 ```
 
-1. Finish the model by defining the predicate `send`
-2. This model can be simplified by removing the `Id` signature and directly impose the total order over the signature `Node`. Change the model to reflect this simplification
+1. Finish the model by defining the predicate `send`.
+2. This model can be simplified by removing the `Id` signature and directly impose the total order over the signature `Node`. Change the model to reflect this simplification.
