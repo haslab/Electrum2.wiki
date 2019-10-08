@@ -1,4 +1,4 @@
-The goal of this challenge is to design a simple file _trash can_, such that a _deleted_ file can still be _restored_ if the trash is not _emptied_.
+The goal of this challenge is to design a simple file _trash_, such that a _deleted_ file can still be _restored_ if the trash is not _emptied_.
 
 Consider the following partial model of this design in Electrum:
 
@@ -45,6 +45,11 @@ assert deleteAll {
   always ((File in Trash and empty) implies always no File)
 }
 
+pred restoreEnabled[f : File] {
+  // a file can be restored if it is in the trash
+  f in Trash
+}
+
 assert restoreIsPossibleBeforeEmpty {
  // a deleted file can still be restored if the trash is not emptied
   always (all f:File | delete[f] implies (empty releases restoreEnabled[f]))
@@ -52,16 +57,18 @@ assert restoreIsPossibleBeforeEmpty {
 
 ```
 
-Solve the exercises below, relying only on first-order logic, set operators, and the temporal operators `always`, `after`, `once` and primes `'`:
-1. finish the model by defining the predicates `restore` and `empty`
-2. using the simulator, show that the same file can be perpetually deleted
-3. specify and verify the following properties:
-   1. the set of files never increases
-   2. the set of files only changes when empty is performed
-   3. if files are never deleted the trash can never be emptied
-   4. restoring a file immediately after deleting it undos the operation
-4. assume the existence of a special kind of files that are _protected_
-   1. adapt the model so that this kind of files is supported
-   2. adapt the operations accordingly
-   3. use the simulator to show that if all files are protected, no deletions may occur
-   4. specify and verify that, if there are protected files, some file will always exist
+1. Finish the model by defining the predicates `restore` and `empty`
+2. Using the simulator, show that the following scenarios are possible:
+   1. Starting with 3 files, delete all of them and empty the trash
+   2. Starting with 1 file keep deleting and restoring it forever
+3. Specify and verify the following properties:
+   1. The set of files never increases
+   2. The set of files only changes when empty is performed
+   3. If files are never deleted the trash can never be emptied
+   4. Restoring a file immediately after deleting it undos the operation
+4. Fix the specification of assertion `restoreIsPossibleBeforeEmpty`
+5. Assume the existence of _protected_ files
+   1. Adapt the model so that this kind of files is supported
+   2. Adapt the operations accordingly
+   3. Use the simulator to show that if all files are protected, no deletions may occur
+   4. Specify and verify that, if there are protected files, some file will always exist
