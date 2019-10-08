@@ -44,6 +44,12 @@ assert deleteAll {
   // then no files will ever exist afterwards
   always ((File in Trash and empty) implies always no File)
 }
+
+assert restoreIsPossibleBeforeEmpty {
+ // a deleted file can still be restored if the trash is not emptied
+  always (all f:File | delete[f] implies (empty releases restoreEnabled[f]))
+}
+
 ```
 
 Solve the exercises below, relying only on first-order logic, set operators, and the temporal operators `always`, `after`, `once` and primes `'`:
