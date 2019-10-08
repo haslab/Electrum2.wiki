@@ -45,6 +45,27 @@ fact init {
 fact transitions {
 	always (skip or some n : Node | send[n] or compute[n])
 }
+
+assert safety {
+	always lone elected
+}
+check safety
+
+
+pred sendEnabled [n : Node] { some n.outbox }
+pred computeEnabled [n : Node] { some n.inbox }
+
+pred fairness {
+	all n : Node {
+		(eventually always sendEnabled[n] implies (always eventually send[n]))
+		(eventually always computeEnabled[n] implies (always eventually compute[n]))
+	}
+}
+
+assert liveness {
+	fairness and some Node implies eventually some elected
+}
+check liveness
 ```
 
 1. Finish the model by defining the predicate `send`.
