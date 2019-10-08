@@ -1,5 +1,9 @@
+# Getting started
+* [Tutorial](Tutorial)
+* [Language](Language)
+
 # Exercises
 * [Trash](Trash)
 
-# Case Studies
+# Case studies
 * [ERTMS](ERTMS)
