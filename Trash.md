@@ -39,11 +39,15 @@ assert restoreAfterDelete {
   always (all f : File | restore[f] implies once delete[f])
 }
 
+check restoreAfterDelete for 10 Time
+
 assert deleteAll {
   // If the trash contains all files and is emptied
   // then no files will ever exist afterwards
   always ((File in Trash and empty) implies always no File)
 }
+
+check deleteAll
 
 pred restoreEnabled[f : File] {
   // a file can be restored if it is in the trash
@@ -55,10 +59,11 @@ assert restoreIsPossibleBeforeEmpty {
   always (all f:File | delete[f] implies (empty releases restoreEnabled[f]))
 }
 
+check restoreIsPossibleBeforeEmpty
 ```
 
 1. Finish the model by defining the predicates `restore` and `empty`
-2. Using the simulator, show that the following scenarios are possible:
+2. Using the simulator and an empty `run` command, show that the following scenarios are possible:
    1. Starting with 3 files, delete all of them and empty the trash
    2. Starting with 1 file keep deleting and restoring it forever
 3. Specify and verify the following properties:
