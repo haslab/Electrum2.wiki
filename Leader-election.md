@@ -1,3 +1,5 @@
+Consider the following partial model of the ring leader election protocol.
+
 ```alloy
 open util/ordering[Id]
 
@@ -20,12 +22,7 @@ fun elected : set Node {
 }
 
 pred send [n : Node] {
-	some i : n.outbox {
-		n.outbox' = n.outbox - i
-		n.succ.inbox' = n.succ.inbox + i
-	}
-	all m : Node - n.succ | m.inbox' = m.inbox
-	all m : Node - n | m.outbox' = m.outbox
+        ...
 }
 
 pred compute [n : Node] {
@@ -51,3 +48,6 @@ fact transitions {
 	always (skip or some n : Node | send[n] or compute[n])
 }
 ```
+
+1. Finish the model by defining the predicate `send`
+2. This model can be simplified by removing the `Id` signature and directly impose the total order over the signature `Node`. Change the model to reflect this simplification
