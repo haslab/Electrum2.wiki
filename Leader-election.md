@@ -21,9 +21,7 @@ fun elected : set Node {
 	{n : Node | once (n.id in n.inbox)}
 }
 
-pred send [n : Node] {
-        ...
-}
+pred send [n : Node] { ... }
 
 pred compute [n : Node] {
 	some i : n.inbox {
