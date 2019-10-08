@@ -44,7 +44,7 @@ check restoreAfterDelete for 10 Time
 assert deleteAll {
   // If the trash contains all files and is emptied
   // then no files will ever exist afterwards
-  always ((File in Trash and empty) implies always no File)
+  always ((File in Trash and empty) implies after always no File)
 }
 
 check deleteAll
