@@ -70,5 +70,5 @@ check liveness
 
 1. Finish the model by defining the predicate `send`.
 2. Using the simulator show that the following scenarios are possible:
-  1. Starting with a 2 node ring, it is possible to reach a state where one of them is elected and all the mailboxes are empty
+   1. Starting with a 2 node ring, it is possible to reach a state where one of them is elected and all the mailboxes are empty
 3. This model can be simplified by removing the `Id` signature and directly impose the total order over the signature `Node`. Change the model to reflect this simplification.
