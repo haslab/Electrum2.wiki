@@ -74,5 +74,6 @@ check liveness
    1. Starting with a 2 node ring, it is possible to reach a state where one of them is elected and all the mailboxes are empty.
 3. Show how the previous scenarios can be directly generated with a `run` command.
 4. Fix the specification of the `safety` assertion to ensure that it is not possible for two different processes to be elected at different times.
-4. This model can be simplified by removing the `Id` signature and directly impose the total order over the signature `Node`. Change the model to reflect this simplification.
-5. The model can be made more abstract by removing the `outbox` and by merging the `compute` and `send` operations. Change the model to reflect this simplification.
+5. This model can be simplified by removing the `Id` signature and directly impose the total order over the signature `Node`. Change the model to reflect this simplification.
+6. Use auxiliary functions to visualise which events are occurring at each time.
+7. The model can be made more abstract by removing the `outbox` and by merging the `compute` and `send` operations. Change the model to reflect this simplification.
