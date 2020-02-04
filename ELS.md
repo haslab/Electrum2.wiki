@@ -11,8 +11,8 @@ The Electrum models for the ELS are presented in detail in the the following [pr
   * USA [model](ELS/AdaptiveExteriorLight_USA.ele) (==Canada,==DriverPosition)
   * EU+ArmouredVehicle [model](ELS/AdaptiveExteriorLight_EU_Armored.ele) (==DriverPosition)
   * USA+ArmouredVehicle [model](ELS/AdaptiveExteriorLight_USA_Armored.ele) (==Canada,==DriverPosition) 
-* A pure Electrum model under a variability idiom
-* A "colourful" Electrum model under an extension for feature annotations
+* A pure Electrum [model](ELS/AdaptiveExteriorLight_multi.ele) under a variability idiom
+* A "colourful" Electrum [model](ELS/AdaptiveExteriorLight_color.ele) under an extension for feature annotations
 
 The following [theme](ELS/AdaptiveExteriorLight.thm) can be applied to all the above models for improved visualization.
 The colourful Electrum was adapted from the following [publication](http://) for Alloy, and the respective version of the Analyzer is available [here](http://).
