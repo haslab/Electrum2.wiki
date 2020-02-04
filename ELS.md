@@ -7,11 +7,12 @@ and was developed as an answer to the ABZ 2020 [call](https://abz2020.uni-ulm.de
 
 The Electrum models for the ELS are presented in detail in the the following [pre-print](http://haslab.github.io/Electrum2/els.pdf). To handle the multiple variants of ELS, several approaches where explored, resulting in different models:
 * Distinct model for each variant, effectively there are only 4 distinct variants: 
-  * EU model (==DriverPosition) 
-  * USA model (==Canada,==DriverPosition)
-  * EU+ArmouredVehicle model (==DriverPosition)
-  * USA+ArmouredVehicle model (==Canada,==DriverPosition) 
+  * EU [model](ELS/AdaptiveExteriorLight_EU.ele) (==DriverPosition) 
+  * USA [model](ELS/AdaptiveExteriorLight_USA.ele) (==Canada,==DriverPosition)
+  * EU+ArmouredVehicle [model](ELS/AdaptiveExteriorLight_EU_Armored.ele) (==DriverPosition)
+  * USA+ArmouredVehicle [model](ELS/AdaptiveExteriorLight_USA_Armored.ele) (==Canada,==DriverPosition) 
 * A pure Electrum model under a variability idiom
 * A "colourful" Electrum model under an extension for feature annotations
 
+The following [theme](ELS/AdaptiveExteriorLight.thm) can be applied to all the above models for improved visualization.
 The colourful Electrum was adapted from the following [publication](http://) for Alloy, and the respective version of the Analyzer is available [here](http://).
