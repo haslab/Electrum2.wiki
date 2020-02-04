@@ -5,8 +5,8 @@ and was developed as an answer to the ABZ 2020 [call](https://abz2020.uni-ulm.de
 
 ## Model for the HL3 Concept
 
-The Electrum models for the ELS are presented in detail in the the following [pre-print](http://haslab.github.io/Electrum2/els.pdf). To handle the multiple variants, several approaches where explored, resulting in different models:
-* Distinct model for each variant
+The Electrum models for the ELS are presented in detail in the the following [pre-print](http://haslab.github.io/Electrum2/els.pdf). To handle the multiple variants of ELS, several approaches where explored, resulting in different models:
+* Distinct model for each variant, effectively there are only 4 distinct variants: EU(==DriverPosition) model, USA/Canada(==DriverPosition) model, EU+ArmouredVehicle(==DriverPosition) model, USA/Canada+ArmouredVehicle(==DriverPosition) model
 * A pure Electrum model under a variability idiom
 * A "colourful" Electrum model under an extension for feature annotations
 
