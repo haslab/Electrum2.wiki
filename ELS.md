@@ -16,7 +16,7 @@ The Electrum models for the ELS are presented in detail in the the following [pr
 
 The following [theme](ELS/AdaptiveExteriorLight.thm) can be applied to all the above models for improved visualization.
 
-The colourful Electrum was adapted from the following [publication](http://) for Alloy, and the respective version of the Analyzer is available [here](http://).
+The colourful Electrum was adapted from the following [publication](https://github.com/haslab/Electrum2/tree/colorful-temporal) for Alloy, and the respective version of the Analyzer is available [here](http://).
 
 ## Validation sequences
 
