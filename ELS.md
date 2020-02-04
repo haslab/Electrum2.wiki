@@ -15,4 +15,23 @@ The Electrum models for the ELS are presented in detail in the the following [pr
 * A "colourful" Electrum [model](ELS/AdaptiveExteriorLight_color.ele) under an extension for feature annotations
 
 The following [theme](ELS/AdaptiveExteriorLight.thm) can be applied to all the above models for improved visualization.
+
 The colourful Electrum was adapted from the following [publication](http://) for Alloy, and the respective version of the Analyzer is available [here](http://).
+
+## Validation sequences
+
+A [validator](els_validator.jar) for the reference validation sequences has been developed that converts CSV sequences into Electrum and back. Below are the reference validation sequences in the accepted CSV format, as described in the [pre-print](http://haslab.github.io/Electrum2/els.pdf), which essentially adds a header information to the provided [spreadsheet](https://abz2020.uni-ulm.de/resources/files/ValidationSequences_v1.8.xlsx). 
+
+  * [Sequence 1](ELS/sequence1.csv)
+  * [Sequence 2](ELS/sequence2.csv)
+  * [Sequence 3](ELS/sequence3.csv)
+  * [Sequence 4](ELS/sequence4.csv)
+  * [Sequence 5](ELS/sequence5.csv)
+  * [Sequence 6](ELS/sequence6.csv)
+  * [Sequence 7](ELS/sequence7.csv)
+  * [Sequence 8](ELS/sequence8.csv)
+  * [Sequence 9](ELS/sequence9.csv)
+
+Sequence 7 has been fixed for what are, in our perspective, inconsistencies. Sequence 9 has been adapted due to the lack of arithmetic support of our approach.
+
+The Electrum encoding for the sequences has also been integrated in the models provided above.

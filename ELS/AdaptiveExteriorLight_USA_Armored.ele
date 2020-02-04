@@ -1,7 +1,7 @@
 module AdaptiveExteriorLight
 
 /** 
- * Configuration parameters: EU market code, Armored vehicle (sec. 3).
+ * Configuration parameters: USA market code, Armored vehicle (sec. 3).
  */
 
 abstract sig State {}
