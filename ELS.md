@@ -5,7 +5,7 @@ and was developed as an answer to the ABZ 2020 [call](https://abz2020.uni-ulm.de
 
 ## Model for the HL3 Concept
 
-The Electrum models for the ELS are presented in detail in the the following [pre-print](http://haslab.github.io/Electrum2/els.pdf). To handle the multiple variants of ELS, several approaches where explored, resulting in different models:
+The Electrum models for the ELS are presented in detail in the the following [pre-print](ELS/preprint.pdf). To handle the multiple variants of ELS, several approaches where explored, resulting in different models:
 * Distinct model for each variant, effectively there are only 4 distinct variants: 
   * EU [model](ELS/AdaptiveExteriorLight_EU.ele) (==DriverPosition) 
   * USA [model](ELS/AdaptiveExteriorLight_USA.ele) (==Canada,==DriverPosition)
@@ -20,7 +20,7 @@ The colourful Electrum was adapted from the following [publication](https://gith
 
 ## Validation sequences
 
-A [validator](els_validator.jar) for the reference validation sequences has been developed that converts CSV sequences into Electrum and back. Below are the reference validation sequences in the accepted CSV format, as described in the [pre-print](http://haslab.github.io/Electrum2/els.pdf), which essentially adds a header information to the provided [spreadsheet](https://abz2020.uni-ulm.de/resources/files/ValidationSequences_v1.8.xlsx). 
+A [validator](els_validator.jar) for the reference validation sequences has been developed that converts CSV sequences into Electrum and back. Below are the reference validation sequences in the accepted CSV format, as described in the [pre-print](ELS/preprint.pdf), which essentially adds a header information to the provided [spreadsheet](https://abz2020.uni-ulm.de/resources/files/ValidationSequences_v1.8.xlsx). 
 
   * [Sequence 1](ELS/sequence1.csv)
   * [Sequence 2](ELS/sequence2.csv)
