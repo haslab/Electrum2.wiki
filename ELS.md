@@ -30,16 +30,27 @@ If cells are left empty in the CSV their values will be free in the Electrum enc
 
 Below are the reference validation sequences in the accepted CSV format: 
 
-  * [Sequence 1](ELS/sequence1.csv)
-  * [Sequence 2](ELS/sequence2.csv)
-  * [Sequence 3](ELS/sequence3.csv)
-  * [Sequence 4](ELS/sequence4.csv)
-  * [Sequence 5](ELS/sequence5.csv)
-  * [Sequence 6](ELS/sequence6.csv)
-  * [Sequence 7](ELS/sequence7.csv)
-  * [Sequence 8](ELS/sequence8.csv)
-  * [Sequence 9](ELS/sequence9.csv)
+  * [Validation sequence 1](ELS/sequence1.csv)
+  * [Validation sequence 2](ELS/sequence2.csv)
+  * [Validation sequence 3](ELS/sequence3.csv)
+  * [Validation sequence 4](ELS/sequence4.csv)
+  * [Validation sequence 5](ELS/sequence5.csv)
+  * [Validation sequence 6](ELS/sequence6.csv)
+  * [Validation sequence 7](ELS/sequence7.csv)
+  * [Validation sequence 8](ELS/sequence8.csv)
+  * [Validation sequence 9](ELS/sequence9.csv)
 
-Sequence 7 has been fixed for what are, in our perspective, inconsistencies. Sequence 9 has been adapted due to the lack of arithmetic support of our approach.
+Sequence 7 has been fixed for what are, in our perspective, inconsistencies. Sequence 9 has been adapted due to the lack of arithmetic support of our approach. The Electrum encoding for the sequences has also been integrated in the models provided above for validation within the Analyzer.
 
-The Electrum encoding for the sequences has also been integrated in the models provided above.
+The same sequences but with only the input signals defined are also available for solving:
+
+  * [Input sequence 1](ELS/isequence1.csv)
+  * [Input sequence 2](ELS/isequence2.csv)
+  * [Input sequence 3](ELS/isequence3.csv)
+  * [Input sequence 4](ELS/isequence4.csv)
+  * [Input sequence 5](ELS/isequence5.csv)
+  * [Input sequence 6](ELS/isequence6.csv)
+  * [Input sequence 7](ELS/isequence7.csv)
+  * [Input sequence 8](ELS/isequence8.csv)
+  * [Input sequence 9](ELS/isequence9.csv)
+
