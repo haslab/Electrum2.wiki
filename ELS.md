@@ -20,7 +20,13 @@ The colourful Electrum was adapted from the following [publication](https://gith
 
 ## Validation sequences
 
-A [validator](els_validator.jar) for the reference validation sequences has been developed that converts CSV sequences into Electrum and back. Below are the reference validation sequences in the accepted CSV format, as described in the [pre-print](ELS/preprint.pdf), which essentially adds a header information to the provided [spreadsheet](https://abz2020.uni-ulm.de/resources/files/ValidationSequences_v1.8.xlsx). 
+A [validator](els-validator-v0.1.jar) for the reference validation sequences has been developed that converts CSV sequences into Electrum and back. To use it simply run from the command line:
+
+`java -jar els-validator-v0.1.jar AdaptiveExteriorLight_multi.ele seq.csv`
+
+where `seq.csv` represents a validation sequence in CSV as described in the [pre-print](ELS/preprint.pdf), which essentially adds a header information to the provided [spreadsheet](https://abz2020.uni-ulm.de/resources/files/ValidationSequences_v1.8.xlsx). The values of the CSV are converted into the provided Electrum model and tested for validity. The CSV may have empty cells in which case their value is left free in Electrum encoding and assigned a value during solving. This is useful to, for instance, define sequences of input signals and let Electrum find possible values for the output signals. To see the actually generated Electrum formula for the sequence, pass the option `--pred` to the validator; to see the resulting CSV, including the assignments to empty cells, pass the option `--csv` to the validator.
+
+Below are the reference validation sequences in the accepted CSV format: 
 
   * [Sequence 1](ELS/sequence1.csv)
   * [Sequence 2](ELS/sequence2.csv)
