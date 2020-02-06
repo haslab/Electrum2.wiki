@@ -20,7 +20,7 @@ The colourful Electrum was adapted from the following [publication](https://gith
 
 ## Validation sequences
 
-A [validator](els-validator-v0.1.jar) for the reference validation sequences has been developed that converts CSV sequences into Electrum and back. To use it simply run from the command line:
+A [validator](ELS/els-validator-v0.1.jar) for the reference validation sequences has been developed that converts CSV sequences into Electrum and back. To use it simply run from the command line:
 
 `java -jar els-validator-v0.1.jar AdaptiveExteriorLight_multi.ele seq.csv`
 
