@@ -24,7 +24,9 @@ A [validator](ELS/els-validator-v0.1.jar) for the reference validation sequences
 
 `java -jar els-validator-v0.1.jar AdaptiveExteriorLight_multi.ele seq.csv`
 
-where `seq.csv` represents a validation sequence in CSV as described in the [pre-print](ELS/preprint.pdf), which essentially adds a header information to the provided [spreadsheet](https://abz2020.uni-ulm.de/resources/files/ValidationSequences_v1.8.xlsx) format from the case study call. The values of the CSV are converted into the provided Electrum model and tested for validity. The CSV may have empty cells in which case their value is left free in Electrum encoding and assigned a value during solving. This is useful to, for instance, define sequences of input signals and let Electrum find possible values for the output signals. To see the actually generated Electrum formula for the sequence, pass the option `--pred` to the validator; to see the resulting CSV, including the assignments to empty cells, pass the option `--csv` to the validator.
+where `seq.csv` represents a validation sequence in CSV as described in the [pre-print](ELS/preprint.pdf), which essentially adds a header information to the provided [spreadsheet](https://abz2020.uni-ulm.de/resources/files/ValidationSequences_v1.8.xlsx) format from the case study call. The values of the CSV are converted into the provided Electrum model and tested for validity. To see the actually generated Electrum formula for the sequence, pass the option `--pred` to the validator. 
+
+If cells are left empty in the CSV their values will be free in the Electrum encoding and solved during analysis. This is useful to, for instance, define sequences of input signals and let Electrum find possible values for the output signals. To see the resulting CSV, including the assignments to empty cells, pass the option `--csv` to the validator.
 
 Below are the reference validation sequences in the accepted CSV format: 
 
