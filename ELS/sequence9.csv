@@ -1,0 +1,16 @@
+Comment,Requirement,Time,keyState,engineOn,currentSpeed,allDoorsClosed,daytimeLights,ambientLighting,lightRotarySwitch,pitmanArmForthBack,pitmanArmUpDown,hazardWarningSwitchOn,darknessModeSwitchOn,brightnessSensor,reverseGear,voltageBattery,steeringAngle,oncommingTraffic,cameraState,driverPosition,armoredVehicle,marketCode,,Target speed,,brakeLight,blinkLeft,blinkRight,lowBeamLeft,lowBeamRight,taillampleft,taillampright,highBeamOn,highBeamRange,highBeamMotor,corneringLightLeft,corneringLightRight,reverseLight
+,,,0=NoKeyInserted;1=KeyInserted;2=KeyInIgnitionOnPosition,1=True;0=False,0=Stopped;1-99=Slow;100-300=Regular;301-5000=Fast,1=True;0=False,1=True;0=False,1=True;0=False,0=LRSOFF;1=LRSAUTO;2=LRSON,0=ForthBackNeutral;1=Backward;2=Forward,0=UpDownNeutral;1=Downward5;2=Downward7;3=Upward5;4=Upward7,1=True;0=False,1=True;0=False,0-199=Dark;200-250=Grey;251-100000=Bright,1=True;0=False,0-85=Subvoltage;86-144=VoltageOk;145-500=Overvoltage,0=Calibrating;1-510=Left;511-513=Middle;514-1022=Right,1=True;0=False,0=Ready;1=Dirty;2=NotReady,0=False;1=True,1=True;0=False,1=USA;2=Canada;3=EU,,,,0=False;100=True,0=Off;50=Half;100=Full,0=Off;50=Half;100=Full,0=Off;10=Low;50=Half;100=Full,0=Off;10=Low;50=Half;100=Full,0=Off;10=Low;50=Half;100=Full,0=Off;10=Low;50=Half;100=Full,1=True;0=False,0=HOff;30=HLow;31-100=HFull,0=Near;1=Mid;2-14=Far,0=False;100=True,0=False;100=True,0=False;100=True
+All off,,0:00,0,0,0,1,0,0,0,0,0,0,0,100,0,135,512,0,0,0,0,3,,0,,0,0,0,0,0,0,0,0,0,0,0,0,0
+Engine start,,0:02,2,1,0,1,0,0,0,0,0,0,0,100,0,135,512,0,0,0,0,3,,0,,0,0,0,0,0,0,0,0,0,0,0,0,0
+Setting light switch to AUTO,,0:04,2,1,200,1,0,0,1,0,0,0,0,100,0,135,512,0,0,0,0,3,,0,,0,0,0,100,100,100,100,0,0,0,0,0,0
+Pushing pitman arm to backward,ELS-32,0:06,2,1,200,1,0,0,1,1,0,0,0,100,0,135,512,0,0,0,0,3,,0,,0,0,0,100,100,100,100,1,0,0,0,0,0
+Driving 30km/h,ELS-33,0:08,2,1,300,1,0,0,1,1,0,0,0,100,0,135,512,0,0,0,0,3,,0,,0,0,0,100,100,100,100,1,0,0,0,0,0
+Driving fastern than 30 km/h,,0:10,2,1,301,1,0,0,1,1,0,0,0,100,0,135,512,0,0,0,0,3,,0,,0,0,0,100,100,100,100,1,100,7,0,0,0
+Ramp up,,,2,1,301,1,0,0,1,1,0,0,0,100,0,135,512,0,0,0,0,3,,0,,0,0,0,100,100,100,100,1,100,7,0,0,0
+Finished ramping up of high beam,,0:12,2,1,301,1,0,0,1,1,0,0,0,100,0,135,512,0,0,0,0,3,,0,,0,0,0,100,100,100,100,1,100,7,0,0,0
+Detection of approaching vehicle,,0:20,2,1,301,1,0,0,1,1,0,0,0,100,0,135,512,1,0,0,0,3,,0,,0,0,0,100,100,100,100,1,30,0,0,0,0
+Finished ramping down of high beam within 500ms,,00:20:500,2,1,301,1,0,0,1,1,0,0,0,100,0,135,512,1,0,0,0,3,,0,,0,0,0,100,100,100,100,1,30,0,0,0,0
+No approach vehicle any more,,0:22,2,1,301,1,0,0,1,1,0,0,0,100,0,135,512,0,0,0,0,3,,0,,0,0,0,100,100,100,100,1,30,0,0,0,0
+Finished ramping up of high beam within 2 sec.,,0:24,2,1,301,1,0,0,1,1,0,0,0,100,0,135,512,0,0,0,0,3,,0,,0,0,0,100,100,100,100,1,30,0,0,0,0
+,,,2,1,301,1,0,0,1,1,0,0,0,100,0,135,512,0,0,0,0,3,,0,,0,0,0,100,100,100,100,1,100,7,0,0,0
+Speeding vehicle up to 100 km/h,,0:30,2,1,1000,1,0,0,1,1,0,0,0,100,0,135,512,0,0,0,0,3,,0,,0,0,0,100,100,100,100,1,100,7,0,0,0
