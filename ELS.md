@@ -1,22 +1,21 @@
 # Adaptive Exterior Light System
 
-This page presents the resources relevant for the modelling and subsequent validation and verification of an Automotive Adaptive Exterior Light System (ELS) in Electrum,
-and was developed as an answer to the ABZ 2020 [call](https://abz2020.uni-ulm.de/case-study) for case study contributions, mainly based on the reference [document v1.17](https://abz2020.uni-ulm.de/resources/files/casestudyABZ2020v1.17.pdf) and the validation [sequences v1.8](https://abz2020.uni-ulm.de/resources/files/ValidationSequences_v1.8.xlsx).
+This page presents the resources relevant for the modelling and subsequent validation and verification of an Automotive Adaptive Exterior Light System (ELS) in Electrum, developed as an answer to the ABZ 2020 [call](https://abz2020.uni-ulm.de/case-study) for case study contributions, mainly based on the reference [document v1.17](https://abz2020.uni-ulm.de/resources/files/casestudyABZ2020v1.17.pdf) and the validation [sequences v1.8](https://abz2020.uni-ulm.de/resources/files/ValidationSequences_v1.8.xlsx).
 
 ## Model for the HL3 Concept
 
-The Electrum models for the ELS are presented in detail in the the following [pre-print](ELS/preprint.pdf). To handle the multiple variants of ELS, several approaches where explored, resulting in different models:
-* Distinct model for each variant, effectively there are only 4 distinct variants: 
+The Electrum models for the ELS are presented in detail in the [pre-print](ELS/preprint.pdf) paper. To handle the multiple variants of ELS, several approaches where explored, resulting in different models:
+* Distinct model for each variant (effectively there are only 4 distinct variants): 
   * EU [model](ELS/AdaptiveExteriorLight_EU.ele) (==DriverPosition) 
   * USA [model](ELS/AdaptiveExteriorLight_USA.ele) (==Canada,==DriverPosition)
   * EU+ArmouredVehicle [model](ELS/AdaptiveExteriorLight_EU_Armored.ele) (==DriverPosition)
   * USA+ArmouredVehicle [model](ELS/AdaptiveExteriorLight_USA_Armored.ele) (==Canada,==DriverPosition) 
-* A pure Electrum [model](ELS/AdaptiveExteriorLight_multi.ele) under a variability idiom
-* A "colourful" Electrum [model](ELS/AdaptiveExteriorLight_color.ele) under an extension for feature annotations
+* A single model in pure Electrum [model](ELS/AdaptiveExteriorLight_multi.ele) under a variability idiom
+* A single "colourful" Electrum [model](ELS/AdaptiveExteriorLight_color.ele) under an extension for feature annotations.
 
-The following [theme](ELS/AdaptiveExteriorLight.thm) can be applied to all the above models for improved visualization.
+The following [theme](ELS/AdaptiveExteriorLight.thm) can be applied to all the above models for improved visualisation in the Electrum Analyzer.
 
-The colourful Electrum was adapted from the following [publication](https://github.com/haslab/Electrum2/tree/colorful-temporal) for Alloy, and the respective version of the Analyzer is available [here](http://).
+The colourful Electrum was adapted from the following [publication](https://nmacedo.github.io/pubs/SETTA19.pdf) for Alloy, and an experimental version of the Analyzer is available [here](ELS/colorful-electrum-alpha.jar).
 
 ## Validation sequences
 
