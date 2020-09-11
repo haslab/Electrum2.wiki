@@ -19,10 +19,10 @@ for punctuation, with the exception of
   - question mark `?`;
   - exclamation point `!`;
   - underscore `_`;
-  - single and double quote marks (`'` and `"`).
+  - double quote marks (`"`).
 
 Dollar, percent and question mark are reserved for use in future
-versions of the language. Underscore and quotes may be used in
+versions of the language. Underscore and double quotes may be used in
 identifiers. Single and double quote marks (numbered 39 and 34 in ASCII)
 should not be confused with typographic quote marks and the prime mark,
 which are not acceptable characters. If text is prepared in a word
@@ -36,7 +36,7 @@ nested.
 Noncomment text is broken into tokens by the following separators:
 
   - whitespace (space, tab, linebreak);
-  - nonalphanumeric characters (except for underscore and quote marks).
+  - nonalphanumeric characters (except for underscore).
 
 The meaning of the text is independent of its format; in particular,
 linebreaks are treated as whitespace just like spaces and tabs.
@@ -44,8 +44,8 @@ linebreaks are treated as whitespace just like spaces and tabs.
 Keywords and identifiers are case sensitive.
 
 Identifiers may include any of the alphabetic characters, and (except as
-the first character) numbers, underscores, and quote marks. A hyphen may
-not appear in an identifier, since it is treated as an operator.
+the first character) numbers, and underscores. A hyphen may not appear
+in an identifier, since it is treated as an operator.
 
 A numeric constant consists of a sequence of digits between 0 and 9,
 whose first digit is not zero.
@@ -67,43 +67,60 @@ comparison operators.
 The following are reserved as keywords and may not be used for
 identifiers:
 
-``` alloy
-abstract 
-all 
-and 
-as 
-assert
-but 
-check 
-disj 
-else 
-exactly
-extends 
-fact 
-for 
-fun 
-iden
-iff 
-implies 
-in 
-Int 
-let
-lone 
-module 
-no 
-none 
-not
-one 
-open 
-or 
-pred 
-run
-set 
-sig 
-some 
-sum 
-univ 
-```
+    abstract 
+    after 
+    all 
+    always 
+    and 
+    as 
+    assert
+    before 
+    but 
+    check 
+    disj 
+    else 
+    enabled
+    event 
+    eventually 
+    exactly
+    extends 
+    fact 
+    for 
+    fun 
+    historically 
+    iden
+    iff 
+    implies 
+    in 
+    Int
+    invariant 
+    let
+    lone 
+    modifies 
+    module 
+    no 
+    none 
+    not
+    once
+    one 
+    open 
+    or 
+    pred 
+    releases 
+    run
+    set 
+    sig 
+    since 
+    some 
+    steps
+    sum 
+    triggered
+    univ 
+    until
+    var
+
+The keywords `event`, `modifies`, `enabled` and `invariant` are reserved
+but are currently not in use.
 
 # Namespaces
 
@@ -143,49 +160,47 @@ symbols. The string `name` represents an identifier and `number`
 represents a numeric constant, according to the lexical rules above
 (section [lexical-section](#lexical-section)).
 
-``` alloy
-alloyModule ::= [moduleDecl] import* paragraph*
-moduleDecl ::= module qualName [[name,+]]
-import ::= open qualName [[qualName,+]] [as name]
-paragraph ::= sigDecl | factDecl | predDecl | funDecl
-    | assertDecl | cmdDecl
-sigDecl ::= [abstract] [mult] sig name,+ [sigExt] { decl,* } [block]
-sigExt ::= extends qualName | in qualName [+ qualName]*
-mult ::= lone | some | one
-
-decl ::= [disj] name,+ : [disj] expr
-factDecl ::= fact [name] block
-predDecl ::= pred [qualName .] name [paraDecls] block
-funDecl ::= fun [qualName .] name [paraDecls] : expr { expr }
-paraDecls ::= ( decl,* ) | [ decl,* ]
-assertDecl ::= assert [name] block
-cmdDecl ::= [name :] ( run | check ) ( qualName | block ) [scope]
-scope ::= for number [but typescope,+] | for typescope,+
-typescope ::= [exactly] number qualName
-expr ::= const | qualName | @name | this
-    | unOp expr | expr binOp expr | expr arrowOp expr
-    | expr [ expr,* ]
-    | expr [! | not] compareOp expr
-    | expr ( => | implies ) expr else expr
-    | let letDecl,+ blockOrBar
-    | quant decl,+ blockOrBar
-    | { decl,+ blockOrBar }
-    | 
-    | ( expr ) | block
-const ::= [-] number | none | univ | iden
-unOp ::= ! | not | no | mult | set | # | ~ | * | ^ 
-    
-binOp ::= || | or | && | and | <=> | iff | => | implies | 
-    & | + | - | ++ | <: | :> | . 
-arrowOp ::= [mult | set] -> [mult | set]
-compareOp ::= in | = | < | > | =< | =>
-letDecl ::= name = expr
-block ::= { expr* }
-blockOrBar ::= block | bar expr
-bar ::= |
-quant ::= all | no | sum | mult
-qualName ::= [this/] ( name / )* name
-```
+    alloyModule ::= [moduleDecl] import* paragraph*
+    moduleDecl ::= module qualName [[name,+]]
+    import ::= open qualName [[qualName,+]] [as name]
+    paragraph ::= sigDecl | factDecl | predDecl | funDecl
+        | assertDecl | cmdDecl
+    sigDecl ::= [var] [abstract] [mult] sig name,+ [sigExt] { fieldDecl,* } [block]
+    sigExt ::= extends qualName | in qualName [+ qualName]*
+    mult ::= lone | some | one
+    fieldDecl ::= [var] decl
+    decl ::= [disj] name,+ : [disj] expr
+    factDecl ::= fact [name] block
+    predDecl ::= pred [qualName .] name [paraDecls] block
+    funDecl ::= fun [qualName .] name [paraDecls] : expr { expr }
+    paraDecls ::= ( decl,* ) | [ decl,* ]
+    assertDecl ::= assert [name] block
+    cmdDecl ::= [name :] ( run | check ) ( qualName | block ) [scope]
+    scope ::= for number [but typescope,+] | for typescope,+
+    typescope ::= [exactly] number qualName
+    expr ::= const | qualName | @name | this
+        | unOp expr | expr binOp expr | expr arrowOp expr
+        | expr [ expr,* ]
+        | expr [! | not] compareOp expr
+        | expr ( => | implies ) expr else expr
+        | let letDecl,+ blockOrBar
+        | quant decl,+ blockOrBar
+        | { decl,+ blockOrBar }
+        | expr '
+        | ( expr ) | block
+    const ::= [-] number | none | univ | iden
+    unOp ::= ! | not | no | mult | set | # | ~ | * | ^ 
+        | always | eventually | after | before | historically | once
+    binOp ::= || | or | && | and | <=> | iff | => | implies | 
+        & | + | - | ++ | <: | :> | . | until | releases | since | triggered | ;
+    arrowOp ::= [mult | set] -> [mult | set]
+    compareOp ::= in | = | < | > | =< | =>
+    letDecl ::= name = expr
+    block ::= { expr* }
+    blockOrBar ::= block | bar expr
+    bar ::= |
+    quant ::= all | no | sum | mult
+    qualName ::= [this/] ( name / )* name
 
 The grammar does not distinguish relation-valued expressions from
 boolean-valued expressions (that is, ‘constraints’ or ‘formulas’).
@@ -200,6 +215,7 @@ Expression operators bind most tightly, in the following precedence
 order, tightest first:
 
   - unary operators: `~`, `^` and `*`;
+  - prime: `'`;
   - dot join: `.` ;
   - box join: `[]`;
   - restriction operators: `<:` and `:>`;
@@ -218,17 +234,22 @@ Note, in particular, that dot join binds more tightly than box join, so
 
 Logical operators are bound at lower precedence, as follows:
 
-  - negation;
+  - unary operators: `!` and `not`, `always`, `eventually`, `after`,
+    `before`, `historically` and `once`;
+  - binary temporal connectives: `until`, `releases`, `since`,
+    `triggered`;
   - conjunction: `&&` and `and`;
   - implication: `=>`, `implies`, and `else`;
   - bi-implication: `<=>`, `iff`;
   - disjunction: `||` and `or`;
   - let and quantification operators: `let`, `no`, `some`, `lone`, `one`
-    and `sum`.
+    and `sum`;
+  - sequence (of states): `;`.
 
 All binary operators associate to the left, with the exception of
-implication, which associates to the right. So, for example, `p => q =>
-r` is parsed as `p => (q => r)`, and `a.b.c` is parsed as `(a.b).c`.
+implication and sequence, which associate to the right, and of binary
+temporal connectives which are not associative. So, for example, `p => q
+=> r` is parsed as `p => (q => r)`, and `a.b.c` is parsed as `(a.b).c`.
 
 In an implication, an else-clause is associated with its closest
 then-clause. So the constraint
@@ -247,25 +268,27 @@ p => (q => r else s)
 
 ## Instances and Meaning
 
-A model’s meaning is several collections of *instances*. An instance is
-a binding of values to variables. Typically, a single instance
-represents a state, or a pair of states (corresponding to execution of
-an operation), or an execution trace. The language has no built-in
-notion of state machines, however, so an instance need not represent any
-of these things.
+A model’s meaning is several collections of *instances*. An instance,
+also called a trace in the literature, is an infinite sequence of
+states, where a state binds values to variables. Notice that there are
+two kinds of variables:
+
+  - *mutable* variables, whose value may change from state to state;
+  - *static* variables, which remain constant in a given trace.
 
 The collections of instances assigned to a model are:
 
   - A set of *core instances* associated with the facts of the model,
     and the constraints implicit in the signature declarations. These
-    instances have as their variables the signatures and their fields,
-    and they bind values to them that make the facts and declaration
-    constraints true.
+    instances have as their variables the signatures and their fields.
+    Each state of a trace binds a value to each variable in a way that
+    makes the facts and declaration constraints true.
   - For each function or predicate, a set of those instances for which
     the facts and declaration constraints of the model as a whole are
     true, and additionally the constraint of the function or predicate
-    is true. The variables of these instances are those of the core
-    instances, extended with the arguments of the function or predicate.
+    is true in the initial state. The variables of these instances are
+    those of the core instances, extended with the arguments of the
+    function or predicate.
   - For each assertion, a set of those instances for which the facts and
     declaration constraints of the model as a whole are true, but for
     which the constraint of the assertion is false.
@@ -276,19 +299,26 @@ likewise inconsistent, and is unlikely to be useful. An assertion is
 expected not to have any instances: the instances are *counterexamples*,
 which indicate that the assertion does not follow from the facts.
 
-The Alloy Analyzer finds instances of a model automatically by search
-within finite bounds (specified by the user as a *scope*; see subsection
-[command-section](#command-section) below). Because the search is
-bounded, failure to find an instance does not necessarily mean that one
-does not exist. But instances that are found are guaranteed to be valid.
+To perform analyses, the Alloy Analyzer represents an instance as a
+*lasso* trace, that is a finite sequence of states where the last state
+loops back to a former state or itself. The (finite) length of a lasso
+trace is defined as the number of states it contains. The Alloy Analyzer
+finds instances of a model automatically by search within finite bounds
+for variables (specified by the user as a *scope*; see subsection
+[command-section](#command-section) below). The length of explored
+traces may either be bounded by the user or left unbounded (from the
+theoretical point of view, the analysis terminates in both cases).
+Because the search is bounded, failure to find an instance does not
+necessarily mean that one does not exist. But instances that are found
+are guaranteed to be valid.
 
 ## Relational Logic
 
-Alloy is a first-order relational logic. The values assigned to
-variables, and the values of expressions evaluated in the context of a
-given instance, are *relations*. These relations are first order: that
-is, they consist of tuples whose elements are atoms (and not themselves
-relations).
+Alloy is a temporal first-order relational logic. In each *state*, the
+values assigned to variables, and the values of expressions evaluated in
+the context of a given state, are *relations*. These relations are first
+order: that is, they consist of tuples whose elements are atoms (and not
+themselves relations).
 
 Alloy has no explicit notion of sets, tuples or scalars. A set is simply
 a unary relation; a tuple is a singleton relation; and a scalar is a
@@ -443,8 +473,10 @@ the union consisting of a relation type that is a product of `none`’s
 representing an intentionally empty relation).
 
 The semantics of subtyping is very simple. If one signature is a subtype
-of another, it represents a subset. The immediate subtypes of a
-signature are disjoint. Two subtypes therefore overlap only if one is,
+of another, it represents a subset in each state of any instance. The
+immediate subtypes of a signature are disjoint *over all states* of any
+instance (that is, no element of one set is *ever* an element of the
+other, and vice-versa). Two subtypes therefore overlap only if one is,
 directly or indirectly, a subtype of the other.
 
 The type system computes for each expression a type that approximates
@@ -550,9 +582,7 @@ imports of imported modules).
 A module consists of an optional header identifying the module, some
 imports, and some paragraphs:
 
-``` alloy
-alloyModule ::= [moduleDecl] import* paragraph*
-```
+    alloyModule ::= [moduleDecl] import* paragraph*
 
 A model can be contained entirely within one module, in which case no
 imports are necessary. A module without paragraphs is syntactically
@@ -561,10 +591,8 @@ valid but useless.
 A module is named by a *path* ending in a *module identifier*, and may
 be *parameterized* by one or more signature parameters:
 
-``` alloy
-moduleDecl ::= module qualName [[name,+]]
-qualName ::= [this/] ( name / )* name
-```
+    moduleDecl ::= module qualName [[name,+]]
+    qualName ::= [this/] ( name / )* name
 
 The path must correspond to the directory location of the module’s file
 with respect to the default root directory, which is the directory of
@@ -576,9 +604,7 @@ Other modules whose components (signatures, paragraphs or commands) are
 referred to in this module must be imported explicitly with an import
 statement:
 
-``` alloy
-import ::= open qualName [[qualName,+]] [as name]
-```
+    import ::= open qualName [[qualName,+]] [as name]
 
 A module may not contain references to components of another module that
 it does not import, even if that module is imported along with it in
@@ -620,10 +646,7 @@ referred to with qualified names that use the aliases as prefixes.
 The paragraphs of a module are signatures, facts, predicate and function
 declarations, assertions, and commands:
 
-``` alloy
-paragraph ::= sigDecl | factDecl | predDecl | funDecl
-    | assertDecl | cmdDecl
-```
+    paragraph ::= sigDecl | factDecl | predDecl | funDecl | assertDecl | cmdDecl
 
 Paragraphs may appear in a module in any order. There is no requirement
 of definition before use.
@@ -645,21 +668,22 @@ conflict.
 
 ## Signature Declarations
 
-A *signature* represents a set of atoms. There are two kinds of
-signature. A signature declared using the `in` keyword is a *subset
-signature*:
+In a given instance, a *signature* represents an infinite sequence of
+set of elements, one for each state. If marked `var`, a signature is
+called *mutable*, otherwise it is called *static*. In a given instance,
+the set represented by a mutable signature may vary from state to state,
+while a static signature represents a set that is constant over time.
 
-``` alloy
-sigDecl ::= [abstract] [mult] sig name,+ [sigExt] sigBody
-mult ::= lone | some | one
-sigExt ::= in qualName [+ qualName]*
-```
+There are two kinds of signature. A signature declared using the `in`
+keyword is a *subset signature*:
+
+    sigDecl ::= [var] [abstract] [mult] sig name,+ [sigExt] { fieldDecl,* } [block]
+    mult ::= lone | some | one
+    sigExt ::= in qualName [+ qualName]*
 
 A signature declared with the `extends` keyword is a *type signature*:
 
-``` alloy
-sigExt ::= extends qualName
-```
+    sigExt ::= extends qualName
 
 A type signature introduces a type or subtype. A type signature that
 does not extend another signature is a *top-level* signature, and its
@@ -670,20 +694,47 @@ signature may not extend itself, directly or indirectly. The type
 signatures therefore form a type hierarchy whose structure is a forest:
 a collection of trees rooted in the top-level types.
 
-Top-level signatures represent mutually disjoint sets, and subsignatures
-of a signature are mutually disjoint. Any two distinct type signatures
-are thus *disjoint* unless one extends the other, directly or
-indirectly, in which case they *overlap*.
+Top-level signatures represent mutually disjoint sequences of sets (of
+elements), and similarly for subsignatures of a signature (the
+disjointness is interpreted over all states, not state-wise\!). Any two
+distinct type signatures are thus *disjoint* unless one extends the
+other, directly or indirectly, in which case they *overlap*.
+Intuitively, supposing B and C are two subsignatures of a signature, we
+have:
 
-A subset or subtype signature represents a set of elements that is a
-subset of the union of its *parents*: the signatures listed in its
-declaration. A subset signature may not be extended, and subset
-signatures are not necessarily mutually disjoint. A subset signature may
-not be its own parent, directly or indirectly. The subset signatures and
-their parents therefore form a directed acyclic graph, rooted in type
-signatures. The type of a subset signature is a union of top-level types
-or subtypes, consisting of the parents of the subset that are types, and
-the types of the parents that are subsets.
+``` alloy
+fact disjointness {
+    always all x: B, y: C | always (x not in C and y not in B)
+}
+```
+
+Notice that if a mutable signature extends a static one, it is in fact
+necessarily static (which is signalled by a warning message). Indeed,
+suppose that mutable signatures `B` and `C` extend a static signature
+`A` and suppose `A` is abstract. Now, the only way for, say, `B` to lose
+an element in a state is for the said element to “move” to `C` (not to
+`A` as it is abstract). But this is impossible because the types of `B`
+and `C` are disjoint.
+
+A subset or subtype signature represents a sequence of set of elements
+that is a *state-wise* subset of the union of its *parents*: the
+signatures listed in its declaration. For instance, if `E` is a subset
+or subtype signature of `F`, this intuitively corresponds to the
+following constraint:
+
+``` alloy
+fact inclusion {
+    always E in F 
+}
+```
+
+A subset signature may not be extended, and subset signatures are not
+necessarily mutually disjoint. A subset signature may not be its own
+parent, directly or indirectly. The subset signatures and their parents
+therefore form a directed acyclic graph, rooted in type signatures. The
+type of a subset signature is a union of top-level types or subtypes,
+consisting of the parents of the subset that are types, and the types of
+the parents that are subsets.
 
 An *abstract signature*, marked `abstract`, is constrained to hold only
 those elements that belong to the signatures that extend it. If there
@@ -691,20 +742,38 @@ are no extensions, the marking has no effect. The intent is that an
 abstract signature represents a classification of elements that is
 refined further by more ‘concrete’ signatures. If it has no extensions,
 the `abstract` keyword is likely an indication that the model is
-incomplete.
+incomplete. Intuitively, if `B` and `C` extend an abstract signature
+`A`, the constraint corresponding to `A` being abstract is the
+following:
+
+``` alloy
+fact abstraction {
+    always A in B + C 
+}
+```
 
 Any multiplicity keyword (with the exception of the default overriding
-keyword `set`) may be associated with a signature, and constrains the
-signature’s set to have the number of elements specified by the
-multiplicity.
+keyword `set`) may be associated with a signature, and constrains, in
+every state, the signature’s set to have the number of elements
+specified by the multiplicity. For instance, the following:
+
+``` alloy
+lone var sig A {}
+```
+
+corresponds to:
+
+``` alloy
+fact { 
+    always lone A
+}
+```
 
 The body of a signature declaration consists of declarations of *fields*
 and an optional block containing a *signature fact* constraining the
 elements of the signature:
 
-``` alloy
-sigBody ::= { decl,* } [block]
-```
+    sigBody ::= { fieldDecl,* } [block]
 
 A subtype signature *inherits* the fields of the signature it extends,
 along with any fields that signature inherits. A subset signature
@@ -719,9 +788,10 @@ there is always a context in which two fields of the same name can be
 distinguished. If this were not the case, some field overloadings would
 never be resolvable.
 
-Like any other fact, the signature fact is a constraint that always
-holds. Unlike other facts, however, a signature fact is implicitly
-quantified over the signature set. Given the signature declaration
+Like any other fact, the signature fact is a constraint that holds in
+every instance. Unlike other facts, however, a signature fact is
+implicitly quantified over the signature set and it holds in every
+state. Given the signature declaration
 
 ``` alloy
 sig S {...} { F }
@@ -731,7 +801,7 @@ the signature fact `F` is interpreted as if one had written an explicit
 fact
 
 ``` alloy
-fact { all this: S | F2 }
+fact { always all this: S | F2 }
 ```
 
 where `F2` is like `F`, but has each reference to a field `f` of `S`
@@ -750,25 +820,24 @@ each with a field `f`.
 
 ## Declarations
 
-The same declaration syntax is used for fields of signatures, arguments
-to functions and predicates, comprehension variables, and quantified
-variables, all of which we shall here refer to generically as
-*variables*. The interpretation for fields, which is slightly different,
-is explained second.
+The same declaration syntax is used for arguments to functions and
+predicates, comprehension variables, and quantified variables. Fields of
+signatures may also be preceded by the `var` keyword. We shall here
+refer to all of them generically as *variables*. The interpretation for
+fields, which is slightly different, is explained second.
 
 A declaration introduces one or more variables, and constrains their
 values and type:
 
-``` alloy
-decl ::= [disj] name,+ : [disj] expr
-```
+    fieldDecl ::= [var] decl
+    decl ::= [disj] name,+ : [disj] expr
 
 A declaration has two effects:
 
-  - Semantically, it constrains the *value* a variable can take. The
-    relation denoted by each variable (on the left) is constrained to be
-    a subset of the relation denoted by the bounding expression (on the
-    right).
+  - Semantically, it constrains the *value* a variable can take. In
+    every state, the relation denoted by each variable (on the left) is
+    constrained to be a subset of the relation denoted by the bounding
+    expression (on the right).
 
   - For the purpose of type checking, a declaration gives the variable a
     *type*. A type is determined for the bounding expression, and that
@@ -776,26 +845,28 @@ A declaration has two effects:
 
 When more than one variable is declared at once, the keyword `disj`
 appearing on the left indicates that the declared variables are mutually
-disjoint (that is, the relations they denote have empty intersections).
-In the declarations of fields (within signatures), the `disj` keyword
-may appear also on the right, for example:
+disjoint in every state (that is, the relations they denote have empty
+intersections in every state). In the declarations of fields (within
+signatures), the `disj` keyword may appear also on the right, for
+example:
 
 ``` alloy
-sig S {f: disj e}
+sig S { var f: disj e }
 ```
 
 This constrains the field values of distinct members of the signature to
-be disjoint. In this case, it is equivalent to the constraint
+be disjoint in every state. In this case, it is equivalent to the
+constraint
 
 ``` alloy
-all a, b: S | a != b implies no a.f & b.f
+always all a, b: S | a != b implies no a.f & b.f
 ```
 
 which can be written more succinctly (using the `disj` keyword in a
 different role) as
 
 ``` alloy
-all disj a, b: S | disj [a.f, b.f]
+always all disj a, b: S | disj [a.f, b.f]
 ```
 
 Any variable that appears in a bounding expression must have been
@@ -808,21 +879,21 @@ This ordering applies only to variables and not to a signature name,
 which can appear in a bounding expression irrespective of where the
 signature itself is declared.
 
-Declarations within a signature have essentially the same
-interpretation. But for a field `f`, the declaration constraints apply
-not to `f` itself but to `this.f` : that is, to the value obtained by
-dereferencing an element of the signature with `f`. Thus, for example,
-the declaration
+Declarations within a signature have essentially the same interpretation
+but on two aspects: for a field `f`, the declaration constraints apply
+*in every state* and not to `f` itself but to `this.f`: that is, to the
+value obtained by dereferencing an element of the signature with `f`.
+Thus, for example, the declaration
 
 ``` alloy
-sig S {f: e}
+sig S { var f: e }
 ```
 
 does not constrain `f` to be a subset of `e` (as it would if `f` were a
 regular variable), but rather implies
 
 ``` alloy
-all this: S | this.f in e
+always all this: S | this.f in e
 ```
 
 Moreover, any field appearing in `e` is expanded according to the rules
@@ -832,8 +903,8 @@ to multiplicity constraints (see sections
 [multiplicity-keywords-section](#multiplicity-keywords-section) and
 [multiplicities-section](#multiplicities-section)) and `disj`. In this
 case, for example, if `e` denotes a unary relation, the implicit
-multiplicity constraint will make `this.f` a scalar, so that `f` itself
-will denote a total function on `S`.
+multiplicity constraint will in every state make `this.f` a scalar, so
+that `f` itself will denote in every state a total function on `S`.
 
 Type checking of fields has the same flavor. The field `f` is not
 assigned the type `e`, but rather the type of the expression `S -> e`.
@@ -844,15 +915,11 @@ has the same type as `e`.
 
 In either a declaration
 
-``` alloy
-decl ::= [disj] name,+ : [disj] expr
-```
+    decl ::= [disj] name,+ : [disj] expr
 
 or a subset constraint
 
-``` alloy
-expr ::= expr in expr
-```
+    expr ::= expr in expr
 
 the right-hand side expression may include *multiplicities*, and the
 keyword `set` that represents the omission of a multiplicity constraint.
@@ -864,11 +931,9 @@ arity.
 If the right-hand expression denotes a unary relation, a multiplicity
 keyword may appear as a unary operator on the expression:
 
-``` alloy
-expr ::= unOp expr
-unOp ::= mult | set
-mult ::= lone | some | one
-```
+    expr ::= unOp expr
+    unOp ::= mult | set
+    mult ::= lone | some | one
 
 as in, for example:
 
@@ -899,10 +964,8 @@ implicit constraint and allows any number of elements.
 If the right-hand expression denotes a binary or higher-arity relation,
 multiplicity keywords may appear on either side of an arrow operator:
 
-``` alloy
-expr ::= expr arrowOp expr
-arrowOp ::= [mult | set] -> [mult | set]
-```
+    expr ::= expr arrowOp expr
+    arrowOp ::= [mult | set] -> [mult | set]
 
 If the right-hand expression has the form `e1 m -> n e2`, where `m` and
 `n` are multiplicity keywords, the declaration or formula imposes a
@@ -993,12 +1056,13 @@ r in A lone -> B
 
 ## Expression Paragraphs
 
-A *fact* is a constraint that always holds; from a modeling perspective,
-it can be regarded as an assumption. A *predicate* is a template for a
-constraint that can be instantiated in different contexts; one would use
-predicates, for example, to check that one constraint implies another. A
-*function* is a template for an expression. An *assertion* is a
-constraint that is intended to follow from the facts of a model; it is
+A *fact* is a constraint that holds in the initial state of every
+instance; from a modeling perspective, it can be regarded as an
+assumption interpreted in the initial state. A *predicate* is a template
+for a constraint that can be instantiated in different contexts; one
+would use predicates, for example, to check that one constraint implies
+another. A *function* is a template for an expression. An *assertion* is
+a constraint that is intended to follow from the facts of a model; it is
 thus an intentional redundancy. Assertions can be checked by the Alloy
 Analyzer; functions and predicates can be simulated. (Recall that the
 grammar unifies constraints and expressions into a single expression
@@ -1013,18 +1077,29 @@ must always be named.
 A fact consists of an optional name and a constraint, given as a block
 (which is a sequence of constraints, implicitly conjoined):
 
+    factDecl ::= fact [name] block
+
+For instance, supposing `f` is a mutable field,
+
 ``` alloy
-factDecl ::= fact [name] block
+fact init { no f }
 ```
+
+means that `f` is empty in the initial state of any instance, while:
+
+``` alloy
+fact behaviors { always (no f implies some f') }
+```
+
+means that, in every state starting from the initial state, `f` is
+non-empty in the next state if it is empty in the current one.
 
 A predicate declaration consists of the name of the predicate, some
 argument declarations, and a block of constraints:
 
-``` alloy
-predDecl ::= pred [qualName .] name [paraDecls] block
-
-paraDecls ::= ( decl,* ) | [ decl,* ]
-```
+    predDecl ::= pred [qualName .] name [paraDecls] block
+    
+    paraDecls ::= ( decl,* ) | [ decl,* ]
 
 (In functions and predicates, either round or square parentheses may be
 used to delineate the argument list.)
@@ -1047,11 +1122,9 @@ pred f (this: S, ...) {...}
 A function declaration consists of the name of the function, some
 argument declarations, and an expression:
 
-``` alloy
-funDecl ::= fun [qualName .] name [paraDecls] : expr { expr }
-
-paraDecls ::= ( decl,* ) | [ decl,* ]
-```
+    funDecl ::= fun [qualName .] name [paraDecls] : expr { expr }
+    
+    paraDecls ::= ( decl,* ) | [ decl,* ]
 
 The argument declarations include a bounding expression for the result
 of the function, corresponding to the value of the expression. The first
@@ -1062,9 +1135,7 @@ argument; the resulting expression is a boolean expression for a
 predicate and an expression of the function’s return type for a
 function:
 
-``` alloy
-expr ::= expr [ expr,* ]
-```
+    expr ::= expr [ expr,* ]
 
 In contrast to the declaration syntax, invocations may use only square
 and not round parentheses; this is a change from a previous version of
@@ -1084,10 +1155,8 @@ the box can be traded for individual boxes, so that `f[a,b]`, for
 example, can be written equivalently as `f[a][b]`. Likewise, the dot
 operator can be used in place of the box operator:
 
-``` alloy
-expr ::= expr binOp expr
-binOp ::= .
-```
+    expr ::= expr binOp expr
+    binOp ::= .
 
 so `f[a]` can be written `a.f`, and any combination of dot and box is
 permitted, following the rule that the order of arguments declared in
@@ -1158,19 +1227,15 @@ A run command consists of an optional command name, the keyword `run`,
 the name of a function or predicate (or just a constraint given as a
 block), and, optionally, a scope specification:
 
-``` alloy
-cmdDecl ::= [name :] run [qualName | block] [scope]
-scope ::= for number [but typescope,+] | for typescope,+
-typescope ::= [exactly] number qualName
-```
+    cmdDecl ::= [name :] run [qualName | block] [scope]
+    scope ::= for number [but typescope,+] | for typescope,+
+    typescope ::= [exactly] number qualName
 
 A command to check an assertion has the same structure, but uses the
 keyword `check` in place of `run`, and either the name of an assertion,
 or a constraint to be treated as an anonymous assertion:
 
-``` alloy
-cmdDecl ::= [name :] check [qualName | block] [scope]
-```
+    cmdDecl ::= [name :] check [qualName | block] [scope]
 
 The command name is used in the user interface of the Alloy Analyzer to
 make it easier to select the command to be executed: when the command
@@ -1225,8 +1290,8 @@ all declaration constraints. That is, checking an assertion yields
 counterexamples that represent cases in which the facts and declarations
 hold, but the assertion does not.
 
-An instance found by the analyzer will assign values to the following
-variables:
+An instance found by the analyzer will be a lasso trace assigning values
+to the following variables in every state:
 
   - the signatures and fields of the model;
   - for an instance of a predicate or function, the arguments of the
@@ -1234,6 +1299,9 @@ variables:
     declared in receiver position without an argument name;
   - for an instance of a function, a variable denoting the value of the
     expression, with the same name as the function itself.
+
+Non-mutable variables are naturally assigned the same value in every
+state of a trace, only mutable variables may change.
 
 The analyzer may also give values to Skolem constants as witnesses for
 existential quantifications. Whether it does so, and whether
@@ -1243,17 +1311,24 @@ set by the user.
 The search for an instance is conducted within a *scope*, which is
 specified as follows:
 
-``` alloy
-scope ::= for number [but typescope,+] | for typescope,+
-typescope ::= [exactly] number qualName
-```
+    scope ::= for number [but typescope,+] | for typescope,+
+    typescope ::= [exactly] number qualName
 
 The *scope specification* places bounds on the sizes of the sets
 assigned to type signatures, thus making the search finite. Only type
 signatures are involved; subset signatures may not be given bounds in a
 scope specification (although of course any set can be bounded with an
-explicit constraint on its cardinality). For the rest of this section,
-“signature” should be read as synonymous with “type signature.”
+explicit constraint on its cardinality). Furthermore, for mutable type
+signatures, the scope specification may only be applied to top-level
+ones. For the rest of this section, “signature” should be read as
+synonymous with “type signature”.
+
+The set that is assigned is the union of all values of the signature in
+all states. Said otherwise, the signature takes its values from this set
+and every element of the set is a member of the valuation of the
+signature in at least one state. For static signatures, in a given
+trace, this boils down to saying that the signature has this value in
+every state.
 
 For the built-in signature `Int`, the scope specification does not give
 the number of elements in the signature. Instead, it gives the bitwidth
@@ -1296,11 +1371,37 @@ Implicit bounds are determined as follows:
   - If an implicit bound cannot be determined for a signature by these
     rules, the signature has no implicit bound.
 
-If a scope specification uses the keyword `exactly`, the bound is taken
-to be both an upper and lower bound on the cardinality of the signature.
-The rules for implicit bounds are adjusted accordingly. For example, an
+A scope specification for a *static* signature can use the keyword
+`exactly`, in which case the bound is taken to be both an upper and
+lower bound on the cardinality of the set assigned to the signature. The
+rules for implicit bounds are adjusted accordingly. For example, an
 abstract signature whose subsignatures are constrained exactly will
 likewise be constrained exactly.
+
+In addition to placing bounds on sets assigned to type signatures, the
+scope specification may constrain the *time horizon*, that is the
+possible number of transitions of *lasso* traces to explore (recall that
+traces *are* infinite but periodic, which allows to *represent* them as
+*finite* lasso traces). To do so, Alloy features a reserved `steps`
+keyword to be used like type signature names in plain scopes (`steps`
+cannot be used anywhere else):
+
+  - If the time horizon takes the form `for M .. N steps`, only lasso
+    traces with at least `M` transitions and at most `N` ones
+    (*including the looping transition* starting in the last state) will
+    be explored.
+  - If the time horizon takes the form `for N steps`, this is equivalent
+    to `for 1 .. N steps`
+  - If no time horizon is given, this is implicitly equivalent to
+    `for 10 steps`.
+  - If the time horizon takes the form `for 1.. steps` then the time
+    horizon will be unbounded (in that case, the selected solver must
+    support complete model checking). Remark that, from the theoretical
+    point of view, the analysis is guaranted to terminate; but in
+    practice, it may be very long or fail due to unavailable memory.
+    Such an option should therefore preferably be executed to check
+    assertions on small models and only when checking with a bounded
+    time horizon does not find counterexamples anymore.
 
 The scope specification must be
 
@@ -1335,9 +1436,7 @@ constraints and expressions respectively.
 
 A *conditional expression* takes the form
 
-``` alloy
-expr ::= expr ( => | implies ) expr else expr
-```
+    expr ::= expr ( => | implies ) expr else expr
 
 In the expression
 
@@ -1359,10 +1458,8 @@ A *let expression* allows a variable to be introduced, to highlight an
 important subexpression or make an expression or constraint shorter by
 factoring out a repeated subexpression:
 
-``` alloy
-expr ::= let letDecl,+ blockOrBar
-letDecl ::= varId = expr
-```
+    expr ::= let letDecl,+ blockOrBar
+    letDecl ::= varId = expr
 
 The expression
 
@@ -1378,33 +1475,33 @@ previously declared. Recursive bindings are not permitted.
 Any expression may be surrounded by parentheses to force a particular
 order of evaluation:
 
-``` alloy
-expr ::= ( expr )
-```
+    expr ::= ( expr )
 
 # Relational Expressions
 
 An expression may be a constant:
 
-``` alloy
-expr ::= const
-const ::= none | univ | iden
-```
+    expr ::= const
+    const ::= none | univ | iden
 
-The three constants `none`, `univ`, and `iden` denote respectively the
-empty unary relation (that is, the set containing no elements), the
-universal unary relation (the set containing every element), and the
-identity relation (the binary relation that relates every element to
-itself). Note that `univ` and `iden` are interpreted over the universe
-of all atoms. So a constraint such as
+The constant `none` denotes the always-empty unary relation (that is, in
+every state, the set containing no elements). On the other hand, `univ`
+denotes, in every state, the union of sets assigned to all toplevel
+signatures: as some of these toplevel signatures may be mutable, their
+valuation may vary in each state, hence the valuation of their union
+too. Said otherwise, in a given state, `univ` is the set of all “live”
+elements, those that belong to sets assigned, in this state, to toplevel
+signatures. Similarly, `iden` denotes, in every state, the identity
+relation (the binary relation that relates every element to itself) on
+`univ`, hence it is mutable too. So a constraint such as
 
 ``` alloy
 iden in r
 ```
 
 will be unsatisfiable unless the relation `r` has type `univ -> univ`.
-To say that a relation `r` is reflexive with respect to a particular
-domain type `t`, one might write
+To say that, in some state, a relation `r` is reflexive with respect to
+a particular domain type `t`, one might write
 
 ``` alloy
 t <: iden in r
@@ -1413,18 +1510,17 @@ t <: iden in r
 An expression may consist of a qualified name, or a simple name prefixed
 with the special marking `@`, or the keyword `this`:
 
-``` alloy
-expr ::= qualName | @name | this
-qualName ::= [this/] ( name / )* name
-```
+    expr ::= qualName | @name | this
+    qualName ::= [this/] ( name / )* name
 
 If the name is the name of a field, its value is the value bound to that
-field in the instance being evaluated. In contexts in which field names
-are implicitly dereferenced—that is, in signature bounding expressions
-and signature facts—the prefix `@` preempts dereferencing (see
-subsection [signatures-section](#signatures-section)). If there is more
-than one field of the given name, the reference is resolved, or rejected
-if ambiguous (see section
+field in the current state of the instance being evaluated. In contexts
+in which field names are implicitly dereferenced—that is, in signature
+bounding expressions and signature facts—the prefix `@` preempts
+dereferencing (see subsection
+[signatures-section](#signatures-section)). If there is more than one
+field of the given name, the reference is resolved, or rejected if
+ambiguous (see section
 [overloading-types-section](#overloading-types-section)). If the name
 denotes a quantified or let-bound variable, or the argument of a
 function or predicate, its value is determined by the binding.
@@ -1451,17 +1547,15 @@ operators alone; as noted above, the grammar does not distinguish
 expression types, although the type checker does. The expression forms
 are:
 
-``` alloy
-expr ::= unOp expr | expr binOp expr | expr arrowOp expr
-    | expr [expr,*]
-unOp ::= ~ | * | ^
-binOp ::= & | + | - | ++ | <: | :> | .
-arrowOp ::= [mult | set] -> [mult | set]
-```
+    expr ::= unOp expr | expr binOp expr | expr arrowOp expr
+        | expr [expr,*]
+    unOp ::= ~ | * | ^
+    binOp ::= & | + | - | ++ | <: | :> | .
+    arrowOp ::= [mult | set] -> [mult | set]
 
-The value of a compound expression is obtained from the values of its
-constituents by applying the operator given. The meanings of the
-operators are as follows:
+The value of a compound expression is obtained, in every state, from the
+values of its constituents by applying the operator given. The meanings
+of the operators are as follows:
 
   - `~e`: transpose of `e`;
   - `^e`: transitive closure of `e`;
@@ -1492,9 +1586,11 @@ The *transpose* of a relation is its mirror image: the relation obtained
 by reversing each tuple. The *transitive closure* of a relation is the
 smallest enclosing relation that is transitive (that is, relates `a` to
 `c` whenever there is a `b` such that it relates `a` to `b` and `b` to
-`c`). The *reflexive-transitive closure* of a relation is the smallest
+`c`).
+
+The *reflexive-transitive closure* of a relation is the smallest
 enclosing relation that is transitive and reflexive (that is, includes
-the identity relation).
+the identity relation). It is therefore mutable.
 
 The union, difference, and intersection operators are the standard set
 theoretic operators, applied to relations viewed as sets of tuples. The
@@ -1529,9 +1625,7 @@ is determined using only the first columns.
 
 An expression may be a *comprehension expression*:
 
-``` alloy
-expr ::= { decl,+ blockOrBar }
-```
+    expr ::= { decl,+ blockOrBar }
 
 The expression
 
@@ -1546,6 +1640,33 @@ and so on, and for which the constraint `F` holds. The expressions `e1`,
 multiplicity keywords. More general declaration forms are not permitted,
 except for the use of the `disj` keyword on the left-hand side of the
 declarations.
+
+An expression may be a *primed expression*:
+
+    expr ::= expr '
+
+The expression
+
+``` alloy
+r'
+```
+
+denotes the value of `r` shifted by one state to the left (so that the
+first state of `r'` is the second of `r`, and so forth). On compound
+expressions, the prime operator can be recursively applied to
+sub-expressions (provided `*r` is first expanded into `^r + iden`). For
+instance, supposing `s` is a static binary relation and `m` is a mutable
+binary relation, the expression
+
+``` alloy
+(s.m)'
+```
+
+is equivalent to
+
+``` alloy
+s.(m')
+```
 
 # Integer Expressions
 
@@ -1562,10 +1683,8 @@ instance) to an integer beyond the scope.
 
 An integer expression may be a constant:
 
-``` alloy
-expr ::= const
-const ::= [-] number
-```
+    expr ::= const
+    const ::= [-] number
 
 A numeric literal formed according to the lexical rules (section
 [lexical-section](#lexical-section)) represents the number given, as a
@@ -1580,10 +1699,8 @@ within scope (as explained in section
 
 There is one unary arithmetic operator, namely cardinality:
 
-``` alloy
-expr ::= unOp expr
-unOp ::= #
-```
+    expr ::= unOp expr
+    unOp ::= #
 
 The expression `#e` denotes (as a primitive integer) the number of
 tuples in the relation denoted by `e`; for a set (ie, a unary relation),
@@ -1611,10 +1728,8 @@ functions.
 
 The `sum` quantifier allows a distributed summation to be expressed:
 
-``` alloy
-expr ::= quant decl,+ bar expr
-quant ::= sum
-```
+    expr ::= quant decl,+ bar expr
+    quant ::= sum
 
 The expression
 
@@ -1640,10 +1755,8 @@ value.
 Elementary boolean expressions are formed by comparing two relational or
 integer expressions using comparison operators:
 
-``` alloy
-expr ::= expr [! | not] compareOp expr
-compareOp ::= in | = | < | > | =< | =>
-```
+    expr ::= expr [! | not] compareOp expr
+    compareOp ::= in | = | < | > | =< | =>
 
 The relational comparison operators are defined as follows:
 
@@ -1705,11 +1818,9 @@ not e1 op e2
 Boolean expressions can be combined with operators representing the
 standard logical connectives:
 
-``` alloy
-expr ::= unOp expr | expr binOp expr | expr arrowOp expr
-unOp ::= ! | not
-binOp ::= || | or | && | and | <=> | iff | => | implies
-```
+    expr ::= unOp expr | expr binOp expr | expr arrowOp expr
+    unOp ::= ! | not
+    binOp ::= || | or | && | and | <=> | iff | => | implies
 
 The constraint `not F` is true when the constraint `F` is false, and
 vice versa. The negation operators `not` and `!` are interchangeable in
@@ -1732,10 +1843,8 @@ for `and`, `||` for `or`, `=>`\> for `implies` and `<=>` for `iff`.
 
 A *block* is a sequence of constraints enclosed in braces:
 
-``` alloy
-expr ::= block
-block ::= { expr* }
-```
+    expr ::= block
+    block ::= { expr* }
 
 The constraint
 
@@ -1754,11 +1863,9 @@ If the sequence is empty, its meaning is true.
 A *quantified expression* is formed by prefixing a relational expression
 with a multiplicity keyword or the quantifier `no`:
 
-``` alloy
-expr = unOp expr
-unOp ::= no | mult
-mult ::= lone | some | one
-```
+    expr = unOp expr
+    unOp ::= no | mult
+    mult ::= lone | some | one
 
 The meaning of such an expression is that the relation contains a count
 of tuples according to the keyword:
@@ -1773,12 +1880,10 @@ of tuples according to the keyword:
 
 A *quantified formula* takes this form:
 
-``` alloy
-expr ::= quant decl,+ blockOrBar
-block ::= { expr* }
-blockOrBar ::= block | bar expr
-bar ::= |
-```
+    expr ::= quant decl,+ blockOrBar
+    block ::= { expr* }
+    blockOrBar ::= block | bar expr
+    bar ::= |
 
 The expression in the body must be boolean (that is, a constraint and
 not a relational or arithmetic expression).
@@ -1789,9 +1894,7 @@ forms are provided so that the vertical bar can be omitted when the body
 is a sequence of constraints. Some users prefer to use the bar in all
 cases, writing, for example,
 
-``` alloy
-all x: X | { F }
-```
+    all x: X | { F }
 
 Others prefer never to use the bar, and use the braces even when the
 constraint sequence consists of only a single constraint:
@@ -1866,3 +1969,79 @@ A quantified expression may be higher-order: that is, it may bind
 non-scalar values to variables. Whether the expression is analyzable
 will depend on whether it can be Skolemized by the analyzer, and, if
 not, how large the scope is.
+
+A future-time temporal formula takes this form:
+
+    expr ::= unOp expr | expr binOp expr 
+    unOp ::= always | eventually | after
+    binOp ::= until | releases | ;
+
+Every such operator is interpreted in a given state of an instance
+(trace). To give a precise semantics, we consider the trace to be
+indexed by non-negative integers, starting at state 0. Then, the meaning
+of these operators is as follows:
+
+  - The expression `after F` is true in state *i* iff `F` is true in
+    state *i + 1*.
+  - The expression `always F` is true in state *i* iff `F` is true in
+    every state ≥ *i*.
+  - The expression `eventually F` is true in state *i* iff `F` is true
+    in some state ≥ *i*.
+  - The expression `F until G` is true in state *i* iff `G` is true in
+    some state *j* \>= *i* and `F` is true in every state *k* such that
+    *i* ≤ *k* \< *j*.
+  - The expression `F releases G` is true in state *i* iff `G` is true
+    in every state ≥ *i* up to and including a state *k* in which `F` is
+    true, or there is no such *k* in which case `G` holds in any state
+    \>= *i*.
+  - The expression `F ; G` is true in state *i* iff `F` is true in state
+    *i* and `G` is true in state *i + 1*.
+
+The (right-associative) `;` operator is useful to describe sequences of
+operations, to describe a scenario passed to a run command for instance.
+Indeed, supposing `p`, `q`, `r` and `s` are predicates representing
+operations, a run command specifying that they are played in sequence
+could be written:
+
+``` alloy
+run { p and after (q and after (r and after s)) }
+```
+
+or
+
+``` alloy
+run { 
+    p
+    after q
+    after after r
+    after after after s
+}
+```
+
+With `;`, one can simply write:
+
+``` alloy
+run { p; q; r; s }
+```
+
+A past-time temporal formula takes this form:
+
+    expr ::= unOp expr | expr binOp expr 
+    unOp ::= before | historically | once
+    binOp ::= since | triggered
+
+The meaning of these operators is as follows:
+
+  - The expression `before F` is true in state *i \> 0* iff `F` is true
+    in state *i - 1*. By convention, `before F` is false in state 0.
+  - The expression `historically F` is true in state *i* iff `F` is true
+    in every state ≤ *i*.
+  - The expression `once F` is true in state *i* iff `F` is true in some
+    state ≤ *i*.
+  - The expression `F since G` is true in state *i* iff `G` is true in
+    some state *j* ≤ *i* and `F` is true in every state *k* such that
+    *j* \< *k* ≤ *i*.
+  - The expression `F triggered G` is true in state *i* iff `F` is true
+    in some state *j* ≤ *i* and `G` is true in every state *j* \< *k* ≤
+    *i*, or `F` if false in every state ≤ *i* in which case `G` is true
+    in every state ≤ *i*.
