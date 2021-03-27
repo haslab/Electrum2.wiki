@@ -235,4 +235,5 @@ check Liveness2 for 3 but 20 steps
 assert Safety {
   always all x : elected | always all y : elected | x = y }
 
-check Safety for 3 but 20 steps```
+check Safety for 3 but 20 steps
+```
