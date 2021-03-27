@@ -130,7 +130,7 @@ _Safety_ properties assert that "nothing bad happens", which means here that the
 ```alloy
 assert Safety {
   always all x : elected | always all y : elected | x = y }
-check Safety for 3 but 20 Time
+check Safety for 3 but 20 steps
 ```
 
 As explained in the introduction, Electrum specifications range over _infinite_ traces, _i.e._ infinite sequences of states, where every trace is only made of a finite number of states (as the state space if finite). These infinite traces have a specific shape, related to the finiteness of the state space: they are periodic. Meaning a trace is always of the following form: 
@@ -138,9 +138,9 @@ As explained in the introduction, Electrum specifications range over _infinite_ 
 * a (possibly-empty) prefix (often corresponding to an initialisation of the modelled system)
 * followed by a (non-empty) suffix in which the last state loops back to the first state of the suffix (this is the aforementioned periodicity).
 
-Notice the scope of the command: it contains a bound on an undeclared signature `Time`. `Time` is actually a reserved keyword in Electrum and this scope actually states that __bounded analysis__ (as in Alloy) should be performed on infinite traces made of at most 20 different states.
+Notice the scope of the command: it contains a bound on the number of `steps`. This scope states that __bounded analysis__ (as in Alloy) should be performed on infinite traces made of at most 20 different states.
 
-As in Alloy, the scope on `Time` can be declared __exact__ using the `exactly` keyword.
+As in Alloy, the scope on these `steps` can be declared __exact__ using the `exactly` keyword.
 
 ### Checking liveness
 
@@ -148,7 +148,7 @@ _Liveness_ properties state that "something good will happen", which means here 
 
 ```alloy
 assert Liveness1 { some Process => eventually some elected }
-check Liveness1 for 3 but 20 Time
+check Liveness1 for 3 but 20 steps
 ```
 
 Executing the `Liveness1` command yields a counterexample, however. The Electrum Visualizer is an extended version of the Alloy one. As you can see in the picture, some specific information and exploration means were added:
@@ -169,12 +169,12 @@ pred progress {
 
 assert Liveness2 { (some Process && progress) => eventually some elected }
 
-check Liveness2 for 3 but 20 Time
+check Liveness2 for 3 but 20 steps
 ```
 
 ### _Proving_ safety & liveness
 
-Now that we feel our specification is correct, we can check our properties _without taking the `Time` scope into account_. In the _Options > SAT Solver_ menu, check either `Electrod/NuSMV` or `Electrod/nuXmv`. (In that case, the Electrod backend should be installed, as well as the NuSMV or nuXmv engine(s) (see the Installation instructions to do so).) Then, executing the commands will overlook the specified `Time` scope and check the assertions over all possible traces of the specification. On the other hand, the scope on the other signatures (the _first-order domain_) remains bounded as in plain Alloy.
+Now that we feel our specification is correct, we can check our properties _without taking the `steps` scope into account_. In the _Options > SAT Solver_ menu, check either `Electrod/NuSMV` or `Electrod/nuXmv`. (In that case, the Electrod backend should be installed, as well as the NuSMV or nuXmv engine(s) (see the Installation instructions to do so).) Then, executing the commands will overlook the specified `steps` scope and check the assertions over all possible traces of the specification. On the other hand, the scope on the other signatures (the _first-order domain_) remains bounded as in plain Alloy.
 
 Notice that this form of _unbounded_ analysis may be very long (or even unfeasible in practice), depending on the complexity of your specification. Hence it is probably better to rely on it once you think your specification is correct.
 
@@ -223,17 +223,16 @@ run consistent for 3
 
 assert Liveness1 { some Process => eventually some elected }
 
-check Liveness1 for 3 but 20 Time 
+check Liveness1 for 3 but 20 steps
 
 pred progress {
   always (some Process.toSend => after { some p: Process | not doNothing [p]}) }
 
 assert Liveness2 { (some Process && progress) => eventually some elected }
 
-check Liveness2 for 3 but 20 Time 
+check Liveness2 for 3 but 20 steps
 
 assert Safety {
   always all x : elected | always all y : elected | x = y }
 
-check Safety for 3 but 20 Time
-```
+check Safety for 3 but 20 steps```
