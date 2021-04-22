@@ -39,7 +39,7 @@ assert restoreAfterDelete {
   always (all f : File | restore[f] implies once delete[f])
 }
 
-check restoreAfterDelete for 10 Time
+check restoreAfterDelete for 10 steps
 
 assert deleteAll {
   // If the trash contains all files and is emptied
