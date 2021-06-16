@@ -151,7 +151,7 @@ assert Liveness1 { some Process => eventually some elected }
 check Liveness1 for 3 but 20 steps
 ```
 
-Executing the `Liveness1` command yields a counterexample, however. The Electrum Visualizer is an extended version of the Alloy one. As you can see in the picture, some specific information and exploration means were added:
+Executing the `Liveness1` command yields a counterexample, however. The Electrum Visualizer is an extended version of the Alloy one. As you can see in the picture (which has a theme applied where relation `id` is shown as an attribute), some specific information and exploration means were added:
 
 * Two states are shown side-by-side, allowing a better interpretation of the trace.
 * An abstract view of the structure of trace is shown above in the center. Here, the trace is in its initial state `0` and the next state is this very same state, which will actually loop forever.
