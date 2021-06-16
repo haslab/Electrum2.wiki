@@ -1,11 +1,8 @@
-Welcome to the Electrum 2 wiki!
-
 ## Getting started
 
-A basic hands-on [tutorial](tutorial) is available at this wiki.
+A basic introduction to Electrum2 and a hands-on tutorial is available [here](tutorial).
 
-A [tutorial](http://haslab.github.io/TRUST/tutorial.html) on Alloy / Electrum has been held at the FM'19.
-
+A more thorough tutorial on Alloy / Electrum, accompanied with some practice exercises, was  held at the FM'19. The material is available [here](http://haslab.github.io/TRUST/tutorial.html).
 
 ## Case Studies
  * [ERTMS](ertms)
