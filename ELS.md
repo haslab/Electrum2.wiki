@@ -27,7 +27,7 @@ A [validator](ELS/els-validator-v0.1.jar) for the reference validation sequences
 
 `java -jar els-validator-v0.1.jar AdaptiveExteriorLight_multi.ele seq.csv`
 
-where `seq.csv` represents a validation sequence in CSV as described in the [pre-print](ELS/preprint.pdf), which essentially adds header information to the provided [spreadsheet](https://abz2020.uni-ulm.de/resources/files/ValidationSequences_v1.8.xlsx) format from the case study call. The values of the CSV are converted into the provided Electrum model and tested for validity. To see the actually generated Electrum formula for the provided sequence, pass the option `--pred` to the validator. 
+where `seq.csv` represents a validation sequence in CSV as described in the [paper](http://haslab.github.io/TRUST/papers/abz20b.pdf), which essentially adds header information to the provided [spreadsheet](https://abz2020.uni-ulm.de/resources/files/ValidationSequences_v1.8.xlsx) format from the case study call. The values of the CSV file are converted into the provided Electrum model and tested for validity. To inspect the actually generated Electrum formula for the provided sequence, pass the option `--pred` to the validator. 
 
 If cells are left empty in the CSV their values will be free in the Electrum encoding and solved during analysis. This allows domain experts to define sequences of input signals, let Electrum find acceptable values for the output signals, and then validate the results. To see the solutions back into CSV, including the assignments to empty cells, pass the option `--csv` to the validator.
 
@@ -45,11 +45,13 @@ Below are the 9 reference validation sequences in the accepted CSV format:
 
 Sequence 7 has been fixed for what are, in our perspective, inconsistencies with the requirements. Sequence 9 has been adapted due to the lack of arithmetic support of our approach. The Electrum encoding for the sequences has also been integrated in the models provided above for validation within the Analyzer.
 
-Some of these sequences but with only the input signals defined are also available for output generation:
+Some of these sequences, but with only the input signals defined, are also available to demonstrate the generation of exepected outputs:
 
   * [Input sequence 1](ELS/isequence1.csv)
   * [Input sequence 2](ELS/isequence2.csv)
   * [Input sequence 3](ELS/isequence3.csv)
+
+Validation sequences can also be animated and inspected in the visualiser of the Electrum Analyzer. Below is the result of these scenarios, under the theme shared above.
 
 ### Scenario 1 - Normal light, no daytime light, no ambient light, day 
 
