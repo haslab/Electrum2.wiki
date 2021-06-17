@@ -21,6 +21,9 @@ The following [theme](ELS/els.thm) can be applied to all the above models for im
 
 The colourful Electrum was adapted from the following [publication](https://nmacedo.github.io/pubs/SETTA19.pdf) for Alloy, and an experimental version of the Analyzer is available [here](ELS/colorful-electrum-alpha.jar).
 
+_Note:_ While these models were initially developed for Electrum 2.0, they have been updated for Electrum 2.1 in order to be analysable by the latest version of the tool, except for the colorful model since the prototype Analyzer was not updated to Electrum 2.1.
+
+
 ## Validation sequences
 
 A [validator](ELS/els-validator-v0.1.jar) for the reference validation sequences has been developed that converts CSV sequences into Electrum and back. To use it simply run from the command line:
