@@ -25,7 +25,7 @@ The colourful Electrum was adapted from the following [publication](https://nmac
 
 A [validator](ELS/els-validator-v0.1.jar) for the reference validation sequences has been developed that converts CSV sequences into Electrum and back. To use it simply run from the command line:
 
-`java -jar els-validator-v0.1.jar AdaptiveExteriorLight_multi.ele seq.csv`
+`java -jar els-validator-v0.1.jar els_multi.ele seq.csv`
 
 where `seq.csv` represents a validation sequence in CSV as described in the [paper](http://haslab.github.io/TRUST/papers/abz20b.pdf), which essentially adds header information to the provided [spreadsheet](https://abz2020.uni-ulm.de/resources/files/ValidationSequences_v1.8.xlsx) format from the case study call. The values of the CSV file are converted into the provided Electrum model and tested for validity. To inspect the actually generated Electrum formula for the provided sequence, pass the option `--pred` to the validator. 
 
