@@ -2,7 +2,7 @@
 
 Safety and comfort functions in modern cars are often realized in software running on several electronic control units (ECUs) that connect actuators and sensors. Besides the complexity of such distributed system, such systems must additionally be configurable for different markets or customer preferences.
 
-The described _Adaptive Exterior Light System_ (ELS) integrates essential functions such as the headlights and the turn signals, but also comfort functions such as cornering lights. It receives information both from the user interface (switches, pitman arms, setting menu, etc) and a series of sensors (key position, brightness sensor, steering wheel, etc) and activates the lighting actuators. Different configuration may enable different functions altogether or modify their behaviour.
+The described _Adaptive Exterior Light System_ (ELS) for the automotive domain integrates essential functions such as the headlights and the turn signals, but also comfort functions such as cornering lights. It receives information both from the user interface (switches, pitman arms, setting menu, etc) and a series of sensors (key position, brightness sensor, steering wheel, etc) and activates the lighting actuators. Different configuration may enable different functions altogether or modify their behaviour.
 
 This page presents the resources relevant for the modelling and subsequent validation and verification of the proposed ELS in Electrum, developed as an answer to the ABZ 2020 [call](https://abz2020.uni-ulm.de/case-study) for case study contributions, mainly based on the reference [document v1.17](https://abz2020.uni-ulm.de/resources/files/casestudyABZ2020v1.17.pdf) and the validation [sequences v1.8](https://abz2020.uni-ulm.de/resources/files/ValidationSequences_v1.8.xlsx).
 
@@ -14,7 +14,7 @@ The Electrum models for the ELS are presented in detail in the ABZ'20 [paper](ht
   * USA [model](ELS/els_USA.ele) (==Canada,==DriverPosition)
   * EU+ArmouredVehicle [model](ELS/els_EU_armored.ele) (==DriverPosition)
   * USA+ArmouredVehicle [model](ELS/els_USA_armored.ele) (==Canada,==DriverPosition) 
-* A single model in pure Electrum [model](ELS/els_multi.ele) under a variability idiom
+* A single [model](ELS/els_multi.ele) in pure Electrum under a variability idiom
 * A single "colourful" Electrum [model](ELS/els_color.ele) under an extension for feature annotations.
 
 The following [theme](ELS/els.thm) can be applied to all the above models for improved visualisation in the Electrum Analyzer.
@@ -45,7 +45,7 @@ Below are the 9 reference validation sequences in the accepted CSV format:
 
 Sequence 7 has been fixed for what are, in our perspective, inconsistencies with the requirements. Sequence 9 has been adapted due to the lack of arithmetic support of our approach. The Electrum encoding for the sequences has also been integrated in the models provided above for validation within the Analyzer.
 
-Some of these sequences, but with only the input signals defined, are also available to demonstrate the generation of exepected outputs:
+Some of these sequences, but with only the input signals defined, are also available to demonstrate the generation of expected outputs:
 
   * [Input sequence 1](ELS/isequence1.csv)
   * [Input sequence 2](ELS/isequence2.csv)
