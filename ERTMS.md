@@ -24,7 +24,7 @@ This allows
 for trains with non-ideal equipment or with communication problems to still
 use the line, albeit below full capacity.
 
-This section presents the modelling and subsequent validation and verification
+This page presents the modelling and subsequent validation and verification
 of the Hybrid ERTMS/ETCS Level 3 (HL3) concept in Electrum,
 and was developed as an answer to the ABZ 2018 [call](https://www.southampton.ac.uk/abz2018/information/case-study.page) for case study
 contributions, mainly based on the detailed HL3 principles [document](http://www.southampton.ac.uk/assets/sharepoint/groupsite/Academic/ABZ-Coneference-2018/Public%20Documents/ABZ2018/16E0421A_HL3.pdf).
