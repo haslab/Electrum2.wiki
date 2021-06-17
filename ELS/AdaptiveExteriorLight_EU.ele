@@ -263,7 +263,7 @@ pred lowBeamsCorneringLights {
 		LowBeam.state' in On
 	} else
 	// ELS-17
-	(DaytimeLights in SignalOn and LowBeam.state in On+Half and KeyState.state not in NoKeyInserted and not AmbientLighting in SignalOn) implies {
+	(DaytimeLights in SignalOn and LowBeam.state in On and KeyState.state not in NoKeyInserted and not AmbientLighting in SignalOn) implies {
 		LowBeam.state' in On
 	} else
 	// ELS-18

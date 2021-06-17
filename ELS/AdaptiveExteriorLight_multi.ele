@@ -6,7 +6,8 @@ module AdaptiveExteriorLight
 
 abstract sig Feature {}
 // the marketCode parameter
-one sig USA, EU, Canada extends Feature {}
+abstract sig MarketCode extends Feature {}
+one sig USA, EU, Canada extends MarketCode {}
 // the armoredVehicle parameter
 one sig ArmoredVehicle extends Feature {}
 // the driverPosition parameter
