@@ -1,8 +1,12 @@
 # Adaptive Exterior Light System
 
-This page presents the resources relevant for the modelling and subsequent validation and verification of an Automotive Adaptive Exterior Light System (ELS) in Electrum, developed as an answer to the ABZ 2020 [call](https://abz2020.uni-ulm.de/case-study) for case study contributions, mainly based on the reference [document v1.17](https://abz2020.uni-ulm.de/resources/files/casestudyABZ2020v1.17.pdf) and the validation [sequences v1.8](https://abz2020.uni-ulm.de/resources/files/ValidationSequences_v1.8.xlsx).
+Safety and comfort functions in modern cars are often realized in by software through control units that connect actuators and sensors. Besides the complexity of such distributed system, they must additionally be configurable for different markets or user perferences.
 
-## Model for the HL3 Concept
+An _Adaptive Exterior Light System_ (ELS) integrates the functions such as the headlights and the turn signals, but also or comfort functions such as cornering lights. It receives information both from the user interface and a series of sensors and activates the lighting actuators.
+
+This page presents the resources relevant for the modelling and subsequent validation and verification of the proposed ELS in Electrum, developed as an answer to the ABZ 2020 [call](https://abz2020.uni-ulm.de/case-study) for case study contributions, mainly based on the reference [document v1.17](https://abz2020.uni-ulm.de/resources/files/casestudyABZ2020v1.17.pdf) and the validation [sequences v1.8](https://abz2020.uni-ulm.de/resources/files/ValidationSequences_v1.8.xlsx).
+
+## Model for the ELS
 
 The Electrum models for the ELS are presented in detail in the ABZ'20 [paper](http://haslab.github.io/TRUST/papers/abz20b.pdf). To handle the multiple variants of ELS, several approaches where explored, resulting in different models:
 * Distinct Electrum model for each variant (there are only 4 effectively distinct variants): 
