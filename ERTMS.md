@@ -31,7 +31,7 @@ contributions, mainly based on the detailed HL3 principles [document](http://www
 
 ## Model for the HL3 Concept
 
-The Electrum model for the HL3 concept is present in detail in the ABZ 2018 [publication](http://haslab.github.io/TRUST/papers/abz18.pdf). The model at the time of the conference, for version 1A of the reference document, is available [here](Models/ertms_1A.ele) (with the respective theme [here](Models/ertms_1A.thm)). A version of the model in plain Alloy was also developed, available [here](Models/ertms_1A.als) (with the respective theme [here](Models/ertms_1A_als.thm)). A new version of the reference document was released for publication of the conference. The model for this 1C version is also available [here](Models/ertms_1C.ele) (with the respective theme [here](Models/ertms_1C.thm)), and is described in the [extended version](http://haslab.github.io/TRUST/papers/sttt19.pdf) of the paper at STTT.
+The Electrum model for the HL3 concept is present in detail in the ABZ 2018 [publication](http://haslab.github.io/TRUST/papers/abz18.pdf). The model at the time of the conference, for version 1A of the reference document, is available [here](ERTMS/ertms_1A.ele) (with the respective theme [here](ERTMS/ertms_1A.thm)). A version of the model in plain Alloy was also developed, available [here](ERTMS/ertms_1A.als) (with the respective theme [here](ERTMS/ertms_1A_als.thm)). A new version of the reference document was released for publication of the conference. The model for this 1C version is also available [here](ERTMS/ertms_1C.ele) (with the respective theme [here](ERTMS/ertms_1C.thm)), and is described in the [extended version](http://haslab.github.io/TRUST/papers/sttt19.pdf) of the paper at STTT.
 
 _Note:_ While these models were initially developed for Electrum 1, they have been updated for Electrum 2.1 in order to be analysable by the latest version of the tool.
 
@@ -44,201 +44,201 @@ The 9 operational scenarios provided by the HL3 principles document, generated b
 <col width="27%">
 <col width="23%">
 <col width="27%">
-<tr><td align="center"><img height="35" src="images/train_disconnected.png"></td><td align="center"><img height="35" src="images/train_connected.png"></td><td align="center"><img height="35" src="images/train_front.png"></td><td align="center"><img height="35" src="images/train_rear.png"></td></tr>
+<tr><td align="center"><img height="35" src="ERTMS/images/train_disconnected.png"></td><td align="center"><img height="35" src="ERTMS/images/train_connected.png"></td><td align="center"><img height="35" src="ERTMS/images/train_front.png"></td><td align="center"><img height="35" src="ERTMS/images/train_rear.png"></td></tr>
 <tr><td align="center">Disconnected train</td><td align="center">Connected train not reporting</td><td align="center">Connected train not reporting rear info</td><td align="center">Connected train fully reporting</td></tr>
-<tr><td align="center"><img height="35" src="images/train_mute.png"></td><td align="center"><img height="35" src="images/train_disintegrated.png"></td><td align="center"><img height="35" src="images/train_front_pos.png"></td><td align="center"><img height="35" src="images/train_rear_pos.png"></td></tr>
+<tr><td align="center"><img height="35" src="ERTMS/images/train_mute.png"></td><td align="center"><img height="35" src="ERTMS/images/train_disintegrated.png"></td><td align="center"><img height="35" src="ERTMS/images/train_front_pos.png"></td><td align="center"><img height="35" src="ERTMS/images/train_rear_pos.png"></td></tr>
 <tr><td align="center">Train with expired mute timer</td><td align="center">Train with expired integrity timer</td><td align="center">Actual train front position</td><td align="center">Actual train rear position</td></tr>
-<tr><td align="center"><img height="35" src="images/vss_free.png"></td><td align="center"><img height="35" src="images/vss_occupied.png"></td><td align="center"><img height="35" src="images/vss_ambiguous.png"></td><td align="center"><img height="35" src="images/vss_unknown.png"></td></tr>
+<tr><td align="center"><img height="35" src="ERTMS/images/vss_free.png"></td><td align="center"><img height="35" src="ERTMS/images/vss_occupied.png"></td><td align="center"><img height="35" src="ERTMS/images/vss_ambiguous.png"></td><td align="center"><img height="35" src="ERTMS/images/vss_unknown.png"></td></tr>
 <tr><td align="center">Free VSS</td><td align="center">Occupied VSS</td><td align="center">Ambiguous VSS</td><td align="center">Unknown VSS</td></tr>
-<tr><td align="center"><img height="35" src="images/vss_disconnect_timer.png"></td><td align="center"><img height="35" src="images/vss_integrity_timer.png"></td><td align="center"><img height="35" src="images/train_ma.png"></td><td align="center"><img height="35" src="images/vss_jumping.png"></td></tr>
+<tr><td align="center"><img height="35" src="ERTMS/images/vss_disconnect_timer.png"></td><td align="center"><img height="35" src="ERTMS/images/vss_integrity_timer.png"></td><td align="center"><img height="35" src="ERTMS/images/train_ma.png"></td><td align="center"><img height="35" src="ERTMS/images/vss_jumping.png"></td></tr>
 <tr><td align="center">VSS with expired disconnected propagation timer</td><td align="center">VSS with expired integrity loss propagation timer</td><td align="center">MA assigned to a train</td><td align="center">Jumping train info</td></tr>
-<tr><td align="center"><img height="35" src="images/ttd_free.png"></td><td align="center"><img height="35" src="images/ttd_occupied.png"></td><td align="center"><img height="35" src="images/ttd_shadow_a_timer.png"></td><td align="center"><img height="35" src="images/ttd_shadow_b_timer.png"></td></tr>
+<tr><td align="center"><img height="35" src="ERTMS/images/ttd_free.png"></td><td align="center"><img height="35" src="ERTMS/images/ttd_occupied.png"></td><td align="center"><img height="35" src="ERTMS/images/ttd_shadow_a_timer.png"></td><td align="center"><img height="35" src="ERTMS/images/ttd_shadow_b_timer.png"></td></tr>
 <tr><td align="center">Free TTD</td><td align="center">Occupied TTD</td><td align="center">TTD with expired shadow timer A</td><td align="center">TTD with expired shadow timer B</td></tr>
-<tr><td align="center"><img height="35" src="images/ttd_ghost_timer.png"></td><td align="center"><img height="35" src="images/ttd_vss.png"></td><td align="center"></td><td align="center"></td></tr>
+<tr><td align="center"><img height="35" src="ERTMS/images/ttd_ghost_timer.png"></td><td align="center"><img height="35" src="ERTMS/images/ttd_vss.png"></td><td align="center"></td><td align="center"></td></tr>
 <tr><td align="center">TTD with expired ghost propagation timer</td><td align="center">VSSs comprising a TTD</td><td align="center"></td><td align="center"></td></tr>
 </table>
 
 ### Scenario 1 - Normal running of a single train with integrity confirmed by external device
 
-![S1_0](images/s1_0.png)
+![S1_0](ERTMS/images/s1_0.png)
 ---
-![S1_1](images/s1_1.png)
+![S1_1](ERTMS/images/s1_1.png)
 ---
-![S1_2](images/s1_2.png)
+![S1_2](ERTMS/images/s1_2.png)
 ---
-![S1_3](images/s1_3.png)
+![S1_3](ERTMS/images/s1_3.png)
 ---
-![S1_4](images/s1_4.png)
+![S1_4](ERTMS/images/s1_4.png)
 ---
-![S1_5](images/s1_5.png)
+![S1_5](ERTMS/images/s1_5.png)
 ---
-![S1_6](images/s1_6.png)
+![S1_6](ERTMS/images/s1_6.png)
 ---
-![S1_7](images/s1_7.png)
+![S1_7](ERTMS/images/s1_7.png)
 
 ### Scenario 2 - Splitting of a composite train with integrity confirmed by external device
 
-![S2_0](images/s2_0.png)
+![S2_0](ERTMS/images/s2_0.png)
 ---
-![S2_1](images/s2_1.png)
+![S2_1](ERTMS/images/s2_1.png)
 ---
-![S2_2](images/s2_2.png)
+![S2_2](ERTMS/images/s2_2.png)
 ---
-![S2_3](images/s2_3.png)
+![S2_3](ERTMS/images/s2_3.png)
 ---
-![S2_4](images/s2_4.png)
+![S2_4](ERTMS/images/s2_4.png)
 ---
-![S2_5](images/s2_5.png)
+![S2_5](ERTMS/images/s2_5.png)
 ---
-![S2_6](images/s2_6.png)
+![S2_6](ERTMS/images/s2_6.png)
 ---
-![S2_7](images/s2_7.png)
+![S2_7](ERTMS/images/s2_7.png)
 
 
 ### Scenario 3 - Shadow train
 
-![S3_0](images/s3_0.png)
+![S3_0](ERTMS/images/s3_0.png)
 ---
-![S3_1](images/s3_1.png)
+![S3_1](ERTMS/images/s3_1.png)
 ---
-![S3_2](images/s3_2.png)
+![S3_2](ERTMS/images/s3_2.png)
 ---
-![S3_3](images/s3_3.png)
+![S3_3](ERTMS/images/s3_3.png)
 ---
-![S3_4](images/s3_4.png)
+![S3_4](ERTMS/images/s3_4.png)
 ---
-![S3_5](images/s3_5.png)
+![S3_5](ERTMS/images/s3_5.png)
 ---
-![S3_6](images/s3_6.png)
+![S3_6](ERTMS/images/s3_6.png)
 ---
-![S3_7](images/s3_7.png)
+![S3_7](ERTMS/images/s3_7.png)
 ---
-![S3_8](images/s3_8.png)
+![S3_8](ERTMS/images/s3_8.png)
 
 ### Scenario 4 - Start of Mission / End of Mission
 
-![S4_0](images/s4_0.png)
+![S4_0](ERTMS/images/s4_0.png)
 ---
-![S4_1](images/s4_1.png)
+![S4_1](ERTMS/images/s4_1.png)
 ---
-![S4_2](images/s4_2.png)
+![S4_2](ERTMS/images/s4_2.png)
 ---
-![S4_3](images/s4_3.png)
+![S4_3](ERTMS/images/s4_3.png)
 ---
-![S4_4](images/s4_4.png)
+![S4_4](ERTMS/images/s4_4.png)
 ---
-![S4_5](images/s4_5.png)
+![S4_5](ERTMS/images/s4_5.png)
 ---
-![S4_6](images/s4_6.png)
+![S4_6](ERTMS/images/s4_6.png)
 ---
-![S4_7](images/s4_7.png)
+![S4_7](ERTMS/images/s4_7.png)
 ---
-![S4_8](images/s4_8.png)
+![S4_8](ERTMS/images/s4_8.png)
 
 ### Scenario 5 - Integrity lost
 
-![S5_0](images/s5_0.png)
+![S5_0](ERTMS/images/s5_0.png)
 ---
-![S5_1](images/s5_1.png)
+![S5_1](ERTMS/images/s5_1.png)
 ---
-![S5_2](images/s5_2.png)
+![S5_2](ERTMS/images/s5_2.png)
 ---
-![S5_3](images/s5_3.png)
+![S5_3](ERTMS/images/s5_3.png)
 ---
-![S5_4](images/s5_4.png)
+![S5_4](ERTMS/images/s5_4.png)
 ---
-![S5_5](images/s5_5.png)
+![S5_5](ERTMS/images/s5_5.png)
 ---
-![S5_6](images/s5_6.png)
+![S5_6](ERTMS/images/s5_6.png)
 ---
-![S5_7](images/s5_7.png)
+![S5_7](ERTMS/images/s5_7.png)
 
 ### Scenario 6 - Connection lost and reconnect within session
 
-![S6_0](images/s6_0.png)
+![S6_0](ERTMS/images/s6_0.png)
 ---
-![S6_1](images/s6_1.png)
+![S6_1](ERTMS/images/s6_1.png)
 ---
-![S6_2](images/s6_2.png)
+![S6_2](ERTMS/images/s6_2.png)
 ---
-![S6_3](images/s6_3.png)
+![S6_3](ERTMS/images/s6_3.png)
 ---
-![S6_4](images/s6_4.png)
+![S6_4](ERTMS/images/s6_4.png)
 ---
-![S6_5](images/s6_5.png)
+![S6_5](ERTMS/images/s6_5.png)
 ---
-![S6_6](images/s6_6.png)
+![S6_6](ERTMS/images/s6_6.png)
 ---
-![S6_7](images/s6_7.png)
+![S6_7](ERTMS/images/s6_7.png)
 ---
-![S6_8](images/s6_8.png)
+![S6_8](ERTMS/images/s6_8.png)
 
 ### Scenario 7 - Connection lost and reconnect within session with release of VSS
 
-![S7_0](images/s7_0.png)
+![S7_0](ERTMS/images/s7_0.png)
 ---
-![S7_1](images/s7_1.png)
+![S7_1](ERTMS/images/s7_1.png)
 ---
-![S7_2](images/s7_2.png)
+![S7_2](ERTMS/images/s7_2.png)
 ---
-![S7_3](images/s7_3.png)
+![S7_3](ERTMS/images/s7_3.png)
 ---
-![S7_4](images/s7_4.png)
+![S7_4](ERTMS/images/s7_4.png)
 ---
-![S7_5](images/s7_5.png)
+![S7_5](ERTMS/images/s7_5.png)
 ---
-![S7_6](images/s7_6.png)
+![S7_6](ERTMS/images/s7_6.png)
 ---
-![S7_7](images/s7_7.png)
+![S7_7](ERTMS/images/s7_7.png)
 ---
-![S7_8](images/s7_8.png)
+![S7_8](ERTMS/images/s7_8.png)
 
 ### Scenario 8 - Sweeping, jumping and two trains in a VSS
 
-![S8_0](images/s8_0.png)
+![S8_0](ERTMS/images/s8_0.png)
 ---
-![S8_1](images/s8_1.png)
+![S8_1](ERTMS/images/s8_1.png)
 ---
-![S8_2](images/s8_2.png)
+![S8_2](ERTMS/images/s8_2.png)
 ---
-![S8_3](images/s8_3.png)
+![S8_3](ERTMS/images/s8_3.png)
 ---
-![S8_4](images/s8_4.png)
+![S8_4](ERTMS/images/s8_4.png)
 ---
-![S8_5](images/s8_5.png)
+![S8_5](ERTMS/images/s8_5.png)
 ---
-![S8_6](images/s8_6.png)
+![S8_6](ERTMS/images/s8_6.png)
 ---
-![S8_7](images/s8_7.png)
+![S8_7](ERTMS/images/s8_7.png)
 ---
-![S8_8](images/s8_8.png)
+![S8_8](ERTMS/images/s8_8.png)
 ---
-![S8_9](images/s8_9.png)
+![S8_9](ERTMS/images/s8_9.png)
 ---
-![S8_10](images/s8_10.png)
+![S8_10](ERTMS/images/s8_10.png)
 
 ### Scenario 9 – Ghost train
 
-![S9_0](images/s9_0.png)
+![S9_0](ERTMS/images/s9_0.png)
 ---
-![S9_1](images/s9_1.png)
+![S9_1](ERTMS/images/s9_1.png)
 ---
-![S9_2](images/s9_2.png)
+![S9_2](ERTMS/images/s9_2.png)
 ---
-![S9_3](images/s9_3.png)
+![S9_3](ERTMS/images/s9_3.png)
 ---
-![S9_4](images/s9_4.png)
+![S9_4](ERTMS/images/s9_4.png)
 ---
-![S9_5](images/s9_5.png)
+![S9_5](ERTMS/images/s9_5.png)
 ---
-![S9_6](images/s9_6.png)
+![S9_6](ERTMS/images/s9_6.png)
 ---
-![S9_7](images/s9_7.png)
+![S9_7](ERTMS/images/s9_7.png)
 ---
-![S9_8](images/s9_8.png)
+![S9_8](ERTMS/images/s9_8.png)
 ---
-![S9_9](images/s9_9.png)
+![S9_9](ERTMS/images/s9_9.png)
 ---
-![S9_10](images/s9_10.png)
+![S9_10](ERTMS/images/s9_10.png)
 ---
-![S9_11](images/s9_11.png)
+![S9_11](ERTMS/images/s9_11.png)
