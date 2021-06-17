@@ -4,8 +4,8 @@ This page presents the resources relevant for the modelling and subsequent valid
 
 ## Model for the HL3 Concept
 
-The Electrum models for the ELS are presented in detail in the [pre-print](ELS/preprint.pdf) paper. To handle the multiple variants of ELS, several approaches where explored, resulting in different models:
-* Distinct model for each variant (effectively there are only 4 distinct variants): 
+The Electrum models for the ELS are presented in detail in the ABZ'20 [paper](http://haslab.github.io/TRUST/papers/abz20b.pdf). To handle the multiple variants of ELS, several approaches where explored, resulting in different models:
+* Distinct Electrum model for each variant (there are only 4 effectively distinct variants): 
   * EU [model](ELS/AdaptiveExteriorLight_EU.ele) (==DriverPosition) 
   * USA [model](ELS/AdaptiveExteriorLight_USA.ele) (==Canada,==DriverPosition)
   * EU+ArmouredVehicle [model](ELS/AdaptiveExteriorLight_EU_Armored.ele) (==DriverPosition)
