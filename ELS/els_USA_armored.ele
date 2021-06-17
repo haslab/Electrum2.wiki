@@ -1,20 +1,24 @@
-module AdaptiveExteriorLight
+/**
+An Electrum model of the USA market variant for armored vehicles of an Adaptive Exterior Light
+System (ELS) based on version 1.17 of the reference document at 
+https://abz2021.uni-ulm.de/resources/files/casestudyABZ2020v1.17.pdf and version 1.14
+of the validation sequences at
+https://abz2021.uni-ulm.de/resources/files/casestudyABZ2020v1.14.pdf, 
+launched as part of  the ABZ 2020 call for case study contributions.
+
+The document describing the model and its development can be found at
+http://haslab.github.io/TRUST/papers/abz20b.pdf.
+
+This model is available at https://github.com/haslab/Electrum2/wiki/ELS/els_USA_armored.ele 
+and its visualizer theme at https://github.com/haslab/Electrum2/wiki/ELS/els.thm.
+
+@author: Nuno Macedo
+**/
+module ELS
 
 /** 
- * Feature model, the configuration parameters of the requirements (sec. 3).
+ * Configuration parameters: USA market code, Armored vehicle (sec. 3).
  */
-
-// ➀ USA
-// ➁ Canada
-// ➂ EU
-// ➃ Armored
-// ➄ DriverPosition
-
-fact FeatureModel {
-	➁➀some none➀➁
-	➁➂some none➂➁
-	➀➂some none➂➀
-	➊➋➌some none➌➋➊ }
 
 abstract sig State {}
 abstract sig Signal {}
@@ -56,7 +60,7 @@ fact Env {
 one sig HazardWarningSwitchOn extends BooleanSignal {}
 
 // the darknessModeSwitchOn signal
-➃one sig DarknessModeSwitchOn extends BooleanSignal {}➃
+one sig DarknessModeSwitchOn extends BooleanSignal {}
 
 // the ambientLightning signal
 one sig AmbientLighting extends BooleanSignal {}
@@ -263,7 +267,7 @@ pred lowBeamsCorneringLights {
 	// if key on and switch on lights on, ELS-14
 	(KeyState.state in KeyInIgnitionOnPosition and LightRotarySwitch.state in LRSOn) implies LowBeam.state' in On else
 	// ELS-19 + ELS-21 (must be first to have priority over ELS-15) + ELS-44
-	let p = (AmbientLighting in SignalOn and ➃DarknessModeSwitchOn not in SignalOn➃ and VoltageBattery.state not in Subvoltage) |
+	let p = (AmbientLighting in SignalOn and DarknessModeSwitchOn not in SignalOn and VoltageBattery.state not in Subvoltage) |
 	(p and BrightnessSensor.state in Dark and before KeyState.state in KeyInIgnitionOnPosition and KeyState.state not in KeyInIgnitionOnPosition) implies LowBeam.state' in Temp else
 	(p and LowBeam.state in Temp and KeyState.state not in KeyInIgnitionOnPosition and before KeyState.state not in KeyState.state') implies LowBeam.state' in Temp else
 	(p and LowBeam.state in Temp and KeyState.state not in KeyInIgnitionOnPosition and before AllDoorsClosed&SignalOn != AllDoorsClosed&SignalOn') implies LowBeam.state' in Temp else
@@ -276,16 +280,17 @@ pred lowBeamsCorneringLights {
 	// ELS-17
 	(DaytimeLights in SignalOn and KeyState.state in KeyInIgnitionOnPosition) implies {
 		// ELS-6
-		LowBeamLeft.state' in ➂On➂+➌(some BlinkLeft <: state'.(LightState-OffP)) implies Half else  On➌
+		some BlinkLeft <: state'.(LightState-OffP) implies (LowBeamLeft.state' in Half) else LowBeamLeft.state' in On
 		// ELS-6
-		LowBeamRight.state' in ➂On➂+➌(some BlinkRight <: state'.(LightState-OffP)) implies Half else  On➌
+		some BlinkRight <: state'.(LightState-OffP) implies (LowBeamRight.state' in Half) else LowBeamRight.state' in On
 	} else
 	// ELS-17
 	(DaytimeLights in SignalOn and LowBeam.state in On+Half and KeyState.state not in NoKeyInserted and not AmbientLighting in SignalOn) implies {
 		// ELS-6
-		LowBeamLeft.state' in ➂On➂+➌(some BlinkLeft <: state'.(LightState-OffP)) implies Half else  On➌
+		some BlinkLeft <: state'.(LightState-Off) implies (LowBeamLeft.state' in Half and LowBeamRight.state' in On) else
 		// ELS-6
-		LowBeamRight.state' in ➂On➂+➌(some BlinkRight <: state'.(LightState-OffP)) implies Half else  On➌
+		some BlinkRight <: state'.(LightState-Off) implies (LowBeamLeft.state' in On and LowBeamRight.state' in Half) else
+		LowBeam.state' in On
 	} else
 	// ELS-18
 	(LightRotarySwitch.state in LRSAuto and KeyState.state in KeyInIgnitionOnPosition) implies {
@@ -299,8 +304,10 @@ pred lowBeamsCorneringLights {
 	(KeyState.state in NoKeyInserted and LightRotarySwitch.state in LRSOn and PitmanArmUpDown.state in Downward7 and VoltageBattery.state not in Subvoltage) implies (LowBeamLeft.state' in Low and LowBeamRight.state' in Off) else
 	(one LowBeam.state' and LowBeam.state' in LowBeam.state.(univ->Off+Temp->(p implies Temp else Off)))
 
-	// ELS-2 + ELS-45
-	(➃DarknessModeSwitchOn in SignalOn➃ or VoltageBattery.state in Subvoltage) implies no CorneringLight&SignalOn' else
+	// ELS-25
+	(DarknessModeSwitchOn in SignalOn) implies no CorneringLight&SignalOn' else
+	// ELS-45
+	(VoltageBattery.state in Subvoltage) implies no CorneringLight&SignalOn' else
 	// ELS-27
 	ReverseGear in SignalOn implies CorneringLight in SignalOn' else 
 	// ELS-24 + ELS-26
@@ -312,12 +319,10 @@ pred lowBeamsCorneringLights {
 	// in USA, tail blinking is performed by tail lights (sec. 4.3)
 	// otherwise, tail lights are activated with low or high beams (ELS-22)
 	// not clear from ELS22 what the power of tail lights should be when high beams on
-	➌BlinkLeft.state not in OffP implies TailLampLeft.state in BlinkLeft.state.(Off->OffP+Full->On+Half->Half) else
-	LowBeamLeft.state in TailLampLeft.state and (HighBeamOn in SignalOn implies TailLampLeft.state not in Off)➌
-	➂LowBeamLeft.state in TailLampLeft.state and (HighBeamOn in SignalOn implies TailLampLeft.state not in Off)➂
-	➌BlinkRight.state not in OffP implies TailLampRight.state in BlinkRight.state.(Off->OffP+Full->On+Half->Half) else
-	LowBeamRight.state in TailLampRight.state and (HighBeamOn in SignalOn implies TailLampRight.state not in Off)➌
-	➂LowBeamRight.state in TailLampRight.state and (HighBeamOn in SignalOn implies TailLampRight.state not in Off)➂
+	BlinkLeft.state not in OffP implies TailLampLeft.state in BlinkLeft.state.(Off->OffP+Full->On+Half->Half) else
+	LowBeamLeft.state in TailLampLeft.state and (HighBeamOn in SignalOn implies TailLampLeft.state not in Off)
+	BlinkRight.state not in OffP implies TailLampRight.state in BlinkRight.state.(Off->OffP+Full->On+Half->Half) else
+	LowBeamRight.state in TailLampRight.state and (HighBeamOn in SignalOn implies TailLampRight.state not in Off)
 }
 
 pred highBeam {
@@ -750,7 +755,7 @@ pred LowBeam7Env {
 	always LightRotarySwitch.state in LRSOff
 }
 pred LowBeam7Exp {
-	LowBeam.state in OffP;always LowBeam.state in On+➌Half➌
+	LowBeam.state in OffP;always LowBeam.state in On+Half
 }
 
 // daytime running light, engine on then off
@@ -761,7 +766,7 @@ pred LowBeam8Env {
 	always LightRotarySwitch.state in LRSOff
 }
 pred LowBeam8Exp {
-	LowBeam.state in OffP;always LowBeam.state in On+➌Half➌
+	LowBeam.state in OffP;always LowBeam.state in On+Half
 }
 
 // daytime running light, engine on then off then no key
@@ -772,7 +777,7 @@ pred LowBeam9Env {
 	always LightRotarySwitch.state in LRSOff
 }
 pred LowBeam9Exp {
-	LowBeam.state in OffP;LowBeam.state in On+➌Half➌;LowBeam.state in On+➌Half➌;always LowBeam.state in OffP
+	LowBeam.state in OffP;LowBeam.state in On+Half;LowBeam.state in On+Half;always LowBeam.state in OffP
 }
 
 // daytime running light, engine on then off then no key, light switch auto
@@ -783,7 +788,7 @@ pred LowBeam10Env {
 	always LightRotarySwitch.state in LRSAuto
 }
 pred LowBeam10Exp {
-	LowBeam.state in OffP;LowBeam.state in On+➌Half➌;always LowBeam.state in OffP
+	LowBeam.state in OffP;LowBeam.state in On+Half;always LowBeam.state in OffP
 }
 
 // light switch auto, darkness
@@ -850,7 +855,7 @@ pred LowBeam16Env {
 	always BrightnessSensor.state in Dark
 }
 pred LowBeam16Exp {
-	LowBeam.state in On+➌Half➌;LowBeam.state in On+➌Half➌;always LowBeam.state in OffP
+	LowBeam.state in On+Half;LowBeam.state in On+Half;always LowBeam.state in OffP
 }
 
 // light switch auto, brightness, running lights
@@ -862,7 +867,7 @@ pred LowBeam17Env {
 	always BrightnessSensor.state in Bright
 }
 pred LowBeam17Exp {
-	always LowBeam.state in On+➌Half➌
+	always LowBeam.state in On+Half
 }
 
 // ambient lights, dark
@@ -873,7 +878,7 @@ pred LowBeam18Env {
 	always DaytimeLights not in SignalOn
 	always LightRotarySwitch.state in LRSOn
 	always BrightnessSensor.state in Dark
-	➃always DarknessModeSwitchOn not in SignalOn➃
+	always DarknessModeSwitchOn not in SignalOn
 	always AllDoorsClosed in SignalOn
 }
 pred LowBeam18Exp {
@@ -887,7 +892,7 @@ pred LowBeam19Env {
 	always DaytimeLights not in SignalOn
 	always LightRotarySwitch.state in LRSOn
 	always BrightnessSensor.state in Dark
-	➃always DarknessModeSwitchOn not in SignalOn➃
+	always DarknessModeSwitchOn not in SignalOn
 	always PitmanArmUpDown.state in UpDownNeutral
 	always AllDoorsClosed in SignalOn
 }
@@ -902,7 +907,7 @@ pred LowBeam20Env {
 	always DaytimeLights not in SignalOn
 	always LightRotarySwitch.state in LRSOn
 	always BrightnessSensor.state in Dark
-	➃always DarknessModeSwitchOn not in SignalOn➃
+	always DarknessModeSwitchOn not in SignalOn
 }
 pred LowBeam20Exp {
 	LowBeam.state in On;LowBeam.state in Temp;LowBeam.state in Temp;always LowBeam.state in On
@@ -916,7 +921,7 @@ pred LowBeam21Env {
 	always DaytimeLights not in SignalOn
 	always AmbientLighting in SignalOn
 	always LightRotarySwitch.state in LRSOn
-	➃always DarknessModeSwitchOn not in SignalOn➃
+	always DarknessModeSwitchOn not in SignalOn
 	always AllDoorsClosed in SignalOn
 }
 pred LowBeam21Exp {
@@ -929,11 +934,11 @@ pred LowBeam22Env {
  	KeyState.state in KeyInserted;KeyState.state in KeyInIgnitionOnPosition;always KeyState.state in KeyInserted
 	always BrightnessSensor.state in Dark
  	always LightRotarySwitch.state in LRSAuto
-	➃always DarknessModeSwitchOn not in SignalOn➃
+	always DarknessModeSwitchOn not in SignalOn
 	always AllDoorsClosed in SignalOn
 }
 pred LowBeam22Exp {
-	LowBeam.state in OffP;LowBeam.state in On+➌Half➌;LowBeam.state in Temp;always LowBeam.state in OffP
+	LowBeam.state in OffP;LowBeam.state in On+Half;LowBeam.state in Temp;always LowBeam.state in OffP
 }
 
 // daytime running light, engine on then off, but ambient light and darkness
@@ -943,11 +948,11 @@ pred LowBeam23Env {
 	always AmbientLighting in SignalOn
 	always DaytimeLights in SignalOn
 	always LightRotarySwitch.state in LRSOff
-	➃always DarknessModeSwitchOn not in SignalOn➃
+	always DarknessModeSwitchOn not in SignalOn
 	always AllDoorsClosed in SignalOn
 }
 pred LowBeam23Exp {
-	LowBeam.state in OffP;LowBeam.state in On+➌Half➌;LowBeam.state in Temp;always LowBeam.state in OffP
+	LowBeam.state in OffP;LowBeam.state in On+Half;LowBeam.state in Temp;always LowBeam.state in OffP
 }
 
 // parking lights (ELS-28)
@@ -965,7 +970,7 @@ pred LowBeam24Exp {
 pred LowBeam25Env {
 	KeyState.state in KeyInIgnitionOnPosition;always KeyState.state in NoKeyInserted
 	always AmbientLighting in SignalOn
-	➃always DarknessModeSwitchOn not in SignalOn➃
+	always DarknessModeSwitchOn not in SignalOn
 	always LightRotarySwitch.state in LRSOn
 	always BrightnessSensor.state in Dark
 	PitmanArmUpDown.state in UpDownNeutral;always PitmanArmUpDown.state in Downward7
@@ -978,7 +983,7 @@ pred LowBeam25Exp {
 // cornering lights due to blinkers (ELS-24)
 pred LowBeam26Env {
 	always KeyState.state in KeyInIgnitionOnPosition
-	always no SignalOn&(DaytimeLights+➃DarknessModeSwitchOn➃+AmbientLighting)
+	always no SignalOn&(DaytimeLights+DarknessModeSwitchOn+AmbientLighting)
 	always LightRotarySwitch.state in LRSOn
 	PitmanArmUpDown.state in UpDownNeutral;always PitmanArmUpDown.state in Downward7
 	always CurrentSpeed.state in Slow
@@ -992,7 +997,7 @@ pred LowBeam26Exp {
 // cornering lights due to wheel (ELS-24)
 pred LowBeam27Env {
 	always KeyState.state in KeyInIgnitionOnPosition
-	always no SignalOn&(DaytimeLights+➃DarknessModeSwitchOn➃+AmbientLighting)
+	always no SignalOn&(DaytimeLights+DarknessModeSwitchOn+AmbientLighting)
 	always LightRotarySwitch.state in LRSOn
 	always PitmanArmUpDown.state in UpDownNeutral
 	always CurrentSpeed.state in Slow
@@ -1008,7 +1013,7 @@ pred LowBeam27Exp {
 pred LowBeam28Env {
 	always KeyState.state in KeyInIgnitionOnPosition
 	always no SignalOn&(DaytimeLights+AmbientLighting)
-	➃no DarknessModeSwitchOn & SignalOn;no DarknessModeSwitchOn & SignalOn;always some DarknessModeSwitchOn&SignalOn➃
+	no DarknessModeSwitchOn & SignalOn;no DarknessModeSwitchOn & SignalOn;always some DarknessModeSwitchOn&SignalOn
 	always LightRotarySwitch.state in LRSOn
 	always PitmanArmUpDown.state in UpDownNeutral
 	always CurrentSpeed.state in Slow
@@ -1186,7 +1191,7 @@ run LowBeam24 {LowBeam24Env and after LowBeam24Exp}
 run LowBeam25 {LowBeam25Env and after LowBeam25Exp}
 run LowBeam26 {LowBeam26Env and after LowBeam26Exp}
 run LowBeam27 {LowBeam27Env and after LowBeam27Exp}
-run LowBeam28 {LowBeam28Env and after LowBeam28Exp} with ➃
+run LowBeam28 {LowBeam28Env and after LowBeam28Exp}
 run HighBeam1 {HighBeam1Env and after HighBeam1Exp}
 run HighBeam2 {HighBeam2Env and after HighBeam2Exp}
 run HighBeam3 {HighBeam3Env and after HighBeam3Exp}
@@ -1204,602 +1209,6 @@ run ReverseLight1 {ReverseLight1Env and after ReverseLight1Exp}
  *
  * Automatically generated by the validator.
  */
-
-run Seq1AutoGenerated {
-let s0= this/KeyState . (this/KeyState <: state) in this/NoKeyInserted, s2= this/KeyState . (this/KeyState <: state) in this/KeyInIgnitionOnPosition, s1= this/KeyState . (this/KeyState <: state) in this/KeyInserted |
-s0;s1;s2;s2;s2;s2;s2;s2;s2;s2;s2;s1;s1;s1;s0;s0;always s0
-let s0= this/CurrentSpeed . (this/CurrentSpeed <: state) in this/Stopped |
-s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;always s0
-let s0= some this/AllDoorsClosed & this/SignalOn |
-s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;always s0
-let s1= no this/DaytimeLights & this/SignalOn |
-s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;always s1
-let s1= no this/AmbientLighting & this/SignalOn |
-s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;always s1
-let s1= this/LightRotarySwitch . (this/LightRotarySwitch <: state) in this/LRSAuto, s0= this/LightRotarySwitch . (this/LightRotarySwitch <: state) in this/LRSOn, s2= this/LightRotarySwitch . (this/LightRotarySwitch <: state) in this/LRSOff |
-s2;s2;s2;s1;s1;s1;s1;s1;s1;s1;s0;s0;s1;s0;s0;s0;always s1
-let s0= this/PitmanArmForthBack . (this/PitmanArmForthBack <: state) in this/ForthBackNeutral |
-s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;always s0
-let s2= this/PitmanArmUpDown . (this/PitmanArmUpDown <: state) in this/UpDownNeutral, s1= this/PitmanArmUpDown . (this/PitmanArmUpDown <: state) in this/Downward7 |
-s2;s2;s2;s2;s2;s2;s2;s2;s2;s2;s2;s2;s2;s2;s2;s1;always s1
-let s1= no this/HazardWarningSwitchOn & this/SignalOn |
-s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;always s1
-➃let s1= no this/DarknessModeSwitchOn & this/SignalOn |
-s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;always s1➃
-let s0= this/BrightnessSensor . (this/BrightnessSensor <: state) in this/Dark, s1= this/BrightnessSensor . (this/BrightnessSensor <: state) in this/Grey, s2= this/BrightnessSensor . (this/BrightnessSensor <: state) in this/Bright |
-s2;s2;s2;s2;s1;s0;s2;s0;s2;s2;s2;s2;s2;s2;s2;s2;always s2
-let s1= no this/ReverseGear & this/SignalOn |
-s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;always s1
-let s1= this/VoltageBattery . (this/VoltageBattery <: state) in this/VoltageOk |
-s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;always s1
-let s1= this/SteeringAngle . (this/SteeringAngle <: state) in this/Middle |
-s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;always s1
-let s1= no this/OncommingTraffic & this/SignalOn |
-s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;always s1
-let s0= this/CameraState . (this/CameraState <: state) in this/Ready |
-s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;always s0
-➄some none➄
-➃some none➃
-➌some none➌
-after {
-	let s1= no this/BrakeLight & this/SignalOn |
-	s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;always s1
-	let s1= this/BlinkLeft . (this/Blink <: state) in this/Off |
-	s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;always s1
-	let s1= this/BlinkRight . (this/Blink <: state) in this/Off |
-	s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;always s1
-	let s0= this/LowBeamLeft . (this/Beam <: state) in this/Full, s3= this/LowBeamLeft . (this/Beam <: state) in this/Low, s1= this/LowBeamLeft . (this/Beam <: state) in this/Off, s2= this/LowBeamLeft . (this/Beam <: state) in this/Half |
-	s1;s1;s1;s1;s1;s0;s0;s0;s1;s1;s0;s1;s1;s2;s1;s3;always s1
-	let s0= this/LowBeamRight . (this/Beam <: state) in this/Full, s1= this/LowBeamRight . (this/Beam <: state) in this/Off, s2= this/LowBeamRight . (this/Beam <: state) in this/Half |
-	s1;s1;s1;s1;s1;s0;s0;s0;s1;s1;s0;s1;s1;s2;s1;s1;always s1
-	let s0= this/TailLampLeft . (this/Beam <: state) in this/Full, s3= this/TailLampLeft . (this/Beam <: state) in this/Low, s1= this/TailLampLeft . (this/Beam <: state) in this/Off, s2= this/TailLampLeft . (this/Beam <: state) in this/Half |
-	s1;s1;s1;s1;s1;s0;s0;s0;s1;s1;s0;s1;s1;s2;s1;s3;always s1
-	let s0= this/TailLampRight . (this/Beam <: state) in this/Full, s1= this/TailLampRight . (this/Beam <: state) in this/Off, s2= this/TailLampRight . (this/Beam <: state) in this/Half |
-	s1;s1;s1;s1;s1;s0;s0;s0;s1;s1;s0;s1;s1;s2;s1;s1;always s1
-	let s1= no this/HighBeamOn & this/SignalOn |
-	s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;always s1
-	let s0= this/HighBeamRange . (this/HighBeamRange <: state) in this/HOff |
-	s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;always s0
-	let s0= this/HighBeamMotor . (this/HighBeamMotor <: state) in this/Near |
-	s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;always s0
-	let s1= no this/CorneringLightLeft & this/SignalOn |
-	s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;always s1
-	let s1= no this/CorneringLightRight & this/SignalOn |
-	s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;always s1
-	let s1= no this/ReverseLight & this/SignalOn |
-	s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;always s1
-}
-} for 14..20 Time
-
-run Seq2AutoGenerated {
-let s0= this/KeyState . (this/KeyState <: state) in this/NoKeyInserted, s2= this/KeyState . (this/KeyState <: state) in this/KeyInIgnitionOnPosition, s1= this/KeyState . (this/KeyState <: state) in this/KeyInserted |
-s0;s0;s0;s1;s2;s2;s1;s1;s0;s0;s0;always s0
-let s0= this/CurrentSpeed . (this/CurrentSpeed <: state) in this/Stopped |
-s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;always s0
-let s0= some this/AllDoorsClosed & this/SignalOn, s1= no this/AllDoorsClosed & this/SignalOn |
-s0;s0;s0;s0;s0;s0;s0;s1;s1;s0;s0;always s0
-let s1= no this/DaytimeLights & this/SignalOn |
-s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;always s1
-let s0= some this/AmbientLighting & this/SignalOn |
-s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;always s0
-let s1= this/LightRotarySwitch . (this/LightRotarySwitch <: state) in this/LRSAuto, s0= this/LightRotarySwitch . (this/LightRotarySwitch <: state) in this/LRSOn, s2= this/LightRotarySwitch . (this/LightRotarySwitch <: state) in this/LRSOff |
-s2;s1;s0;s0;s0;s1;s1;s1;s1;s1;s1;always s1
-let s0= this/PitmanArmForthBack . (this/PitmanArmForthBack <: state) in this/ForthBackNeutral |
-s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;always s0
-let s2= this/PitmanArmUpDown . (this/PitmanArmUpDown <: state) in this/UpDownNeutral |
-s2;s2;s2;s2;s2;s2;s2;s2;s2;s2;s2;always s2
-let s1= no this/HazardWarningSwitchOn & this/SignalOn |
-s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;always s1
-➃let s1= no this/DarknessModeSwitchOn & this/SignalOn |
-s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;always s1➃
-let s0= this/BrightnessSensor . (this/BrightnessSensor <: state) in this/Dark |
-s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;always s0
-let s1= no this/ReverseGear & this/SignalOn |
-s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;always s1
-let s1= this/VoltageBattery . (this/VoltageBattery <: state) in this/VoltageOk |
-s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;always s1
-let s1= this/SteeringAngle . (this/SteeringAngle <: state) in this/Middle |
-s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;always s1
-let s1= no this/OncommingTraffic & this/SignalOn |
-s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;always s1
-let s0= this/CameraState . (this/CameraState <: state) in this/Ready |
-s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;always s0
-➄some none➄
-➃some none➃
-➌some none➌
-after {
-	let s1= no this/BrakeLight & this/SignalOn |
-	s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;always s1
-	let s1= this/BlinkLeft . (this/Blink <: state) in this/Off |
-	s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;always s1
-	let s1= this/BlinkRight . (this/Blink <: state) in this/Off |
-	s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;always s1
-	let s0= this/LowBeamLeft . (this/Beam <: state) in this/Full, s1= this/LowBeamLeft . (this/Beam <: state) in this/Off |
-	s1;s1;s1;s1;s0;s0;s0;s0;s0;s0;s0;always s1
-	let s0= this/LowBeamRight . (this/Beam <: state) in this/Full, s1= this/LowBeamRight . (this/Beam <: state) in this/Off |
-	s1;s1;s1;s1;s0;s0;s0;s0;s0;s0;s0;always s1
-	let s0= this/TailLampLeft . (this/Beam <: state) in this/Full, s1= this/TailLampLeft . (this/Beam <: state) in this/Off |
-	s1;s1;s1;s1;s0;s0;s0;s0;s0;s0;s0;always s1
-	let s0= this/TailLampRight . (this/Beam <: state) in this/Full, s1= this/TailLampRight . (this/Beam <: state) in this/Off |
-	s1;s1;s1;s1;s0;s0;s0;s0;s0;s0;s0;always s1
-	let s1= no this/HighBeamOn & this/SignalOn |
-	s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;always s1
-	let s0= this/HighBeamRange . (this/HighBeamRange <: state) in this/HOff |
-	s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;always s0
-	let s0= this/HighBeamMotor . (this/HighBeamMotor <: state) in this/Near |
-	s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;always s0
-	let s1= no this/CorneringLightLeft & this/SignalOn |
-	s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;always s1
-	let s1= no this/CorneringLightRight & this/SignalOn |
-	s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;always s1
-	let s1= no this/ReverseLight & this/SignalOn |
-	s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;always s1
-}
-} for 11..20 Time
-
-run Seq3AutoGenerated {
-let s2= this/KeyState . (this/KeyState <: state) in this/KeyInIgnitionOnPosition, s1= this/KeyState . (this/KeyState <: state) in this/KeyInserted, s0= this/KeyState . (this/KeyState <: state) in this/NoKeyInserted |
-s0;s1;s2;s2;s2;s1;s1;always s1
-let s0= this/CurrentSpeed . (this/CurrentSpeed <: state) in this/Stopped |
-s0;s0;s0;s0;s0;s0;s0;always s0
-let s0= some this/AllDoorsClosed & this/SignalOn |
-s0;s0;s0;s0;s0;s0;s0;always s0
-let s0= some this/DaytimeLights & this/SignalOn |
-s0;s0;s0;s0;s0;s0;s0;always s0
-let s1= no this/AmbientLighting & this/SignalOn |
-s1;s1;s1;s1;s1;s1;s1;always s1
-let s0= this/LightRotarySwitch . (this/LightRotarySwitch <: state) in this/LRSOn, s1= this/LightRotarySwitch . (this/LightRotarySwitch <: state) in this/LRSAuto, s2= this/LightRotarySwitch . (this/LightRotarySwitch <: state) in this/LRSOff |
-s2;s2;s2;s1;s0;s0;s1;always s0
-let s0= this/PitmanArmForthBack . (this/PitmanArmForthBack <: state) in this/ForthBackNeutral |
-s0;s0;s0;s0;s0;s0;s0;always s0
-let s2= this/PitmanArmUpDown . (this/PitmanArmUpDown <: state) in this/UpDownNeutral |
-s2;s2;s2;s2;s2;s2;s2;always s2
-let s1= no this/HazardWarningSwitchOn & this/SignalOn |
-s1;s1;s1;s1;s1;s1;s1;always s1
-➃let s1= no this/DarknessModeSwitchOn & this/SignalOn |
-s1;s1;s1;s1;s1;s1;s1;always s1➃
-let s2= this/BrightnessSensor . (this/BrightnessSensor <: state) in this/Bright |
-s2;s2;s2;s2;s2;s2;s2;always s2
-let s1= no this/ReverseGear & this/SignalOn |
-s1;s1;s1;s1;s1;s1;s1;always s1
-let s1= this/VoltageBattery . (this/VoltageBattery <: state) in this/VoltageOk |
-s1;s1;s1;s1;s1;s1;s1;always s1
-let s1= this/SteeringAngle . (this/SteeringAngle <: state) in this/Middle |
-s1;s1;s1;s1;s1;s1;s1;always s1
-let s1= no this/OncommingTraffic & this/SignalOn |
-s1;s1;s1;s1;s1;s1;s1;always s1
-let s0= this/CameraState . (this/CameraState <: state) in this/Ready |
-s0;s0;s0;s0;s0;s0;s0;always s0
-➄some none➄
-➃some none➃ 
-➌some none➌
-after {
-	let s1= no this/BrakeLight & this/SignalOn |
-	s1;s1;s1;s1;s1;s1;s1;always s1
-	let s1= this/BlinkLeft . (this/Blink <: state) in this/Off |
-	s1;s1;s1;s1;s1;s1;s1;always s1
-	let s1= this/BlinkRight . (this/Blink <: state) in this/Off |
-	s1;s1;s1;s1;s1;s1;s1;always s1
-	let s0= this/LowBeamLeft . (this/Beam <: state) in this/Full, s1= this/LowBeamLeft . (this/Beam <: state) in this/Off, s2= this/LowBeamLeft . (this/Beam <: state) in this/Half |
-	s1;s1;s0;s0;s0;s0;s1;always s2
-	let s0= this/LowBeamRight . (this/Beam <: state) in this/Full, s1= this/LowBeamRight . (this/Beam <: state) in this/Off, s2= this/LowBeamRight . (this/Beam <: state) in this/Half |
-	s1;s1;s0;s0;s0;s0;s1;always s2
-	let s0= this/TailLampLeft . (this/Beam <: state) in this/Full, s1= this/TailLampLeft . (this/Beam <: state) in this/Off, s2= this/TailLampLeft . (this/Beam <: state) in this/Half |
-	s1;s1;s0;s0;s0;s0;s1;always s2
-	let s0= this/TailLampRight . (this/Beam <: state) in this/Full, s1= this/TailLampRight . (this/Beam <: state) in this/Off, s2= this/TailLampRight . (this/Beam <: state) in this/Half |
-	s1;s1;s0;s0;s0;s0;s1;always s2
-	let s1= no this/HighBeamOn & this/SignalOn |
-	s1;s1;s1;s1;s1;s1;s1;always s1
-	let s0= this/HighBeamRange . (this/HighBeamRange <: state) in this/HOff |
-	s0;s0;s0;s0;s0;s0;s0;always s0
-	let s0= this/HighBeamMotor . (this/HighBeamMotor <: state) in this/Near |
-	s0;s0;s0;s0;s0;s0;s0;always s0
-	let s1= no this/CorneringLightLeft & this/SignalOn |
-	s1;s1;s1;s1;s1;s1;s1;always s1
-	let s1= no this/CorneringLightRight & this/SignalOn |
-	s1;s1;s1;s1;s1;s1;s1;always s1
-	let s1= no this/ReverseLight & this/SignalOn |
-	s1;s1;s1;s1;s1;s1;s1;always s1
-}
-} for 6..20 Time
-
-run Seq4AutoGenerated {
-let s2= this/KeyState . (this/KeyState <: state) in this/KeyInIgnitionOnPosition, s0= this/KeyState . (this/KeyState <: state) in this/NoKeyInserted |
-s0;s2;s2;s0;s0;always s0
-let s0= this/CurrentSpeed . (this/CurrentSpeed <: state) in this/Stopped |
-s0;s0;s0;s0;s0;always s0
-let s0= some this/AllDoorsClosed & this/SignalOn |
-s0;s0;s0;s0;s0;always s0
-let s0= some this/DaytimeLights & this/SignalOn |
-s0;s0;s0;s0;s0;always s0
-let s0= some this/AmbientLighting & this/SignalOn |
-s0;s0;s0;s0;s0;always s0
-let s1= this/LightRotarySwitch . (this/LightRotarySwitch <: state) in this/LRSAuto, s2= this/LightRotarySwitch . (this/LightRotarySwitch <: state) in this/LRSOff |
-s2;s2;s1;s1;s1;always s1
-let s0= this/PitmanArmForthBack . (this/PitmanArmForthBack <: state) in this/ForthBackNeutral |
-s0;s0;s0;s0;s0;always s0
-let s2= this/PitmanArmUpDown . (this/PitmanArmUpDown <: state) in this/UpDownNeutral |
-s2;s2;s2;s2;s2;always s2
-let s1= no this/HazardWarningSwitchOn & this/SignalOn |
-s1;s1;s1;s1;s1;always s1
-➃let s1= no this/DarknessModeSwitchOn & this/SignalOn |
-s1;s1;s1;s1;s1;always s1➃
-let s2= this/BrightnessSensor . (this/BrightnessSensor <: state) in this/Bright, s0= this/BrightnessSensor . (this/BrightnessSensor <: state) in this/Dark |
-s0;s0;s0;s0;s2;always s2
-let s1= no this/ReverseGear & this/SignalOn |
-s1;s1;s1;s1;s1;always s1
-let s1= this/VoltageBattery . (this/VoltageBattery <: state) in this/VoltageOk |
-s1;s1;s1;s1;s1;always s1
-let s1= this/SteeringAngle . (this/SteeringAngle <: state) in this/Middle |
-s1;s1;s1;s1;s1;always s1
-let s1= no this/OncommingTraffic & this/SignalOn |
-s1;s1;s1;s1;s1;always s1
-let s0= this/CameraState . (this/CameraState <: state) in this/Ready |
-s0;s0;s0;s0;s0;always s0
-➄some none➄
-➃some none➃
-➌some none➌
-after {
-	let s1= no this/BrakeLight & this/SignalOn |
-	s1;s1;s1;s1;s1;always s1
-	let s1= this/BlinkLeft . (this/Blink <: state) in this/Off |
-	s1;s1;s1;s1;s1;always s1
-	let s1= this/BlinkRight . (this/Blink <: state) in this/Off |
-	s1;s1;s1;s1;s1;always s1
-	let s0= this/LowBeamLeft . (this/Beam <: state) in this/Full, s1= this/LowBeamLeft . (this/Beam <: state) in this/Off |
-	s1;s0;s0;s0;s0;always s1
-	let s0= this/LowBeamRight . (this/Beam <: state) in this/Full, s1= this/LowBeamRight . (this/Beam <: state) in this/Off |
-	s1;s0;s0;s0;s0;always s1
-	let s0= this/TailLampLeft . (this/Beam <: state) in this/Full, s1= this/TailLampLeft . (this/Beam <: state) in this/Off |
-	s1;s0;s0;s0;s0;always s1
-	let s0= this/TailLampRight . (this/Beam <: state) in this/Full, s1= this/TailLampRight . (this/Beam <: state) in this/Off |
-	s1;s0;s0;s0;s0;always s1
-	let s1= no this/HighBeamOn & this/SignalOn |
-	s1;s1;s1;s1;s1;always s1
-	let s0= this/HighBeamRange . (this/HighBeamRange <: state) in this/HOff |
-	s0;s0;s0;s0;s0;always s0
-	let s0= this/HighBeamMotor . (this/HighBeamMotor <: state) in this/Near |
-	s0;s0;s0;s0;s0;always s0
-	let s1= no this/CorneringLightLeft & this/SignalOn |
-	s1;s1;s1;s1;s1;always s1
-	let s1= no this/CorneringLightRight & this/SignalOn |
-	s1;s1;s1;s1;s1;always s1
-	let s1= no this/ReverseLight & this/SignalOn |
-	s1;s1;s1;s1;s1;always s1
-}
-} for 4..20 Time
-
-run Seq5AutoGenerated {
-let s2= this/KeyState . (this/KeyState <: state) in this/KeyInIgnitionOnPosition, s1= this/KeyState . (this/KeyState <: state) in this/KeyInserted, s0= this/KeyState . (this/KeyState <: state) in this/NoKeyInserted |
-s0;s0;s2;s1;s1;s1;always s0
-let s0= this/CurrentSpeed . (this/CurrentSpeed <: state) in this/Stopped |
-s0;s0;s0;s0;s0;s0;always s0
-let s0= some this/AllDoorsClosed & this/SignalOn |
-s0;s0;s0;s0;s0;s0;always s0
-let s1= no this/DaytimeLights & this/SignalOn |
-s1;s1;s1;s1;s1;s1;always s1
-let s0= some this/AmbientLighting & this/SignalOn |
-s0;s0;s0;s0;s0;s0;always s0
-let s0= this/LightRotarySwitch . (this/LightRotarySwitch <: state) in this/LRSOn, s1= this/LightRotarySwitch . (this/LightRotarySwitch <: state) in this/LRSAuto, s2= this/LightRotarySwitch . (this/LightRotarySwitch <: state) in this/LRSOff |
-s2;s1;s1;s1;s0;s0;always s0
-let s0= this/PitmanArmForthBack . (this/PitmanArmForthBack <: state) in this/ForthBackNeutral |
-s0;s0;s0;s0;s0;s0;always s0
-let s2= this/PitmanArmUpDown . (this/PitmanArmUpDown <: state) in this/UpDownNeutral |
-s2;s2;s2;s2;s2;s2;always s2
-let s1= no this/HazardWarningSwitchOn & this/SignalOn |
-s1;s1;s1;s1;s1;s1;always s1
-➃let s1= no this/DarknessModeSwitchOn & this/SignalOn |
-s1;s1;s1;s1;s1;s1;always s1➃
-let s0= this/BrightnessSensor . (this/BrightnessSensor <: state) in this/Dark |
-s0;s0;s0;s0;s0;s0;always s0
-let s1= no this/ReverseGear & this/SignalOn |
-s1;s1;s1;s1;s1;s1;always s1
-let s1= this/VoltageBattery . (this/VoltageBattery <: state) in this/VoltageOk |
-s1;s1;s1;s1;s1;s1;always s1
-let s1= this/SteeringAngle . (this/SteeringAngle <: state) in this/Middle |
-s1;s1;s1;s1;s1;s1;always s1
-let s1= no this/OncommingTraffic & this/SignalOn |
-s1;s1;s1;s1;s1;s1;always s1
-let s0= this/CameraState . (this/CameraState <: state) in this/Ready |
-s0;s0;s0;s0;s0;s0;always s0
-➄some none➄
-➃some none➃
-➌some none➌
-after {
-	let s1= no this/BrakeLight & this/SignalOn |
-	s1;s1;s1;s1;s1;s1;always s1
-	let s1= this/BlinkLeft . (this/Blink <: state) in this/Off |
-	s1;s1;s1;s1;s1;s1;always s1
-	let s1= this/BlinkRight . (this/Blink <: state) in this/Off |
-	s1;s1;s1;s1;s1;s1;always s1
-	let s0= this/LowBeamLeft . (this/Beam <: state) in this/Full, s1= this/LowBeamLeft . (this/Beam <: state) in this/Off, s2= this/LowBeamLeft . (this/Beam <: state) in this/Half |
-	s1;s1;s0;s0;s0;s2;always s1
-	let s0= this/LowBeamRight . (this/Beam <: state) in this/Full, s1= this/LowBeamRight . (this/Beam <: state) in this/Off, s2= this/LowBeamRight . (this/Beam <: state) in this/Half |
-	s1;s1;s0;s0;s0;s2;always s1
-	let s0= this/TailLampLeft . (this/Beam <: state) in this/Full, s1= this/TailLampLeft . (this/Beam <: state) in this/Off, s2= this/TailLampLeft . (this/Beam <: state) in this/Half |
-	s1;s1;s0;s0;s0;s2;always s1
-	let s0= this/TailLampRight . (this/Beam <: state) in this/Full, s1= this/TailLampRight . (this/Beam <: state) in this/Off, s2= this/TailLampRight . (this/Beam <: state) in this/Half |
-	s1;s1;s0;s0;s0;s2;always s1
-	let s1= no this/HighBeamOn & this/SignalOn |
-	s1;s1;s1;s1;s1;s1;always s1
-	let s0= this/HighBeamRange . (this/HighBeamRange <: state) in this/HOff |
-	s0;s0;s0;s0;s0;s0;always s0
-	let s0= this/HighBeamMotor . (this/HighBeamMotor <: state) in this/Near |
-	s0;s0;s0;s0;s0;s0;always s0
-	let s1= no this/CorneringLightLeft & this/SignalOn |
-	s1;s1;s1;s1;s1;s1;always s1
-	let s1= no this/CorneringLightRight & this/SignalOn |
-	s1;s1;s1;s1;s1;s1;always s1
-	let s1= no this/ReverseLight & this/SignalOn |
-	s1;s1;s1;s1;s1;s1;always s1
-}
-} for 6..20 Time
-
-run Seq6AutoGenerated {
-let s2= this/KeyState . (this/KeyState <: state) in this/KeyInIgnitionOnPosition, s0= this/KeyState . (this/KeyState <: state) in this/NoKeyInserted |
-s0;s0;s2;s2;s2;s2;s2;s2;s2;s2;s2;s2;s2;s2;s2;s2;s2;s2;s2;s2;s2;s2;s2;s2;s2;always s2
-let s0= this/CurrentSpeed . (this/CurrentSpeed <: state) in this/Stopped |
-s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;always s0
-let s0= some this/AllDoorsClosed & this/SignalOn |
-s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;always s0
-let s1= no this/DaytimeLights & this/SignalOn |
-s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;always s1
-let s1= no this/AmbientLighting & this/SignalOn |
-s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;always s1
-let s2= this/LightRotarySwitch . (this/LightRotarySwitch <: state) in this/LRSOff |
-s2;s2;s2;s2;s2;s2;s2;s2;s2;s2;s2;s2;s2;s2;s2;s2;s2;s2;s2;s2;s2;s2;s2;s2;s2;always s2
-let s0= this/PitmanArmForthBack . (this/PitmanArmForthBack <: state) in this/ForthBackNeutral |
-s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;always s0
-let s2= this/PitmanArmUpDown . (this/PitmanArmUpDown <: state) in this/UpDownNeutral, s3= this/PitmanArmUpDown . (this/PitmanArmUpDown <: state) in this/Upward5, s4= this/PitmanArmUpDown . (this/PitmanArmUpDown <: state) in this/Downward5 |
-s2;s4;s2;s4;s2;s2;s2;s2;s2;s2;s2;s2;s2;s2;s2;s4;s2;s2;s2;s3;s3;s3;s3;s3;s3;always s2
-let s1= no this/HazardWarningSwitchOn & this/SignalOn |
-s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;always s1
-➃let s1= no this/DarknessModeSwitchOn & this/SignalOn |
-s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;always s1➃
-let s2= this/BrightnessSensor . (this/BrightnessSensor <: state) in this/Bright |
-s2;s2;s2;s2;s2;s2;s2;s2;s2;s2;s2;s2;s2;s2;s2;s2;s2;s2;s2;s2;s2;s2;s2;s2;s2;always s2
-let s1= no this/ReverseGear & this/SignalOn |
-s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;always s1
-let s1= this/VoltageBattery . (this/VoltageBattery <: state) in this/VoltageOk |
-s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;always s1
-let s1= this/SteeringAngle . (this/SteeringAngle <: state) in this/Middle |
-s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;always s1
-let s1= no this/OncommingTraffic & this/SignalOn |
-s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;always s1
-let s0= this/CameraState . (this/CameraState <: state) in this/Ready |
-s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;always s0
-➄some none➄
-➃some none➃
-➌some none➌
-after {
-	let s1= no this/BrakeLight & this/SignalOn |
-	s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;always s1
-	let s0= this/BlinkLeft . (this/Blink <: state) in this/Full, s1= this/BlinkLeft . (this/Blink <: state) in this/Off |
-	s1;s1;s1;s0;s0;s0;s1;s1;s0;s0;s1;s1;s0;s0;s1;s1;s1;s0;s1;s1;s1;s1;s1;s1;s1;always s1
-	let s0= this/BlinkRight . (this/Blink <: state) in this/Full, s1= this/BlinkRight . (this/Blink <: state) in this/Off |
-	s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s0;s0;s1;s1;s0;always s1
-	let s1= this/LowBeamLeft . (this/Beam <: state) in this/Off |
-	s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;always s1
-	let s1= this/LowBeamRight . (this/Beam <: state) in this/Off |
-	s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;always s1
-	let s1= this/TailLampLeft . (this/Beam <: state) in this/Off |
-	s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;always s1
-	let s1= this/TailLampRight . (this/Beam <: state) in this/Off |
-	s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;always s1
-	let s1= no this/HighBeamOn & this/SignalOn |
-	s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;always s1
-	let s0= this/HighBeamRange . (this/HighBeamRange <: state) in this/HOff |
-	s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;always s0
-	let s0= this/HighBeamMotor . (this/HighBeamMotor <: state) in this/Near |
-	s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;always s0
-	let s1= no this/CorneringLightLeft & this/SignalOn |
-	s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;always s1
-	let s1= no this/CorneringLightRight & this/SignalOn |
-	s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;always s1
-	let s1= no this/ReverseLight & this/SignalOn |
-	s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;always s1
-}
-} for 26..34 Time
-
-run Seq7AutoGenerated {
-let s0= this/KeyState . (this/KeyState <: state) in this/NoKeyInserted, s2= this/KeyState . (this/KeyState <: state) in this/KeyInIgnitionOnPosition |
-s0;s2;s2;s2;s2;s2;s2;s2;s2;s2;s2;s2;s2;s2;s2;s2;s2;always s2
-let s0= this/CurrentSpeed . (this/CurrentSpeed <: state) in this/Stopped |
-s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;always s0
-let s0= some this/AllDoorsClosed & this/SignalOn |
-s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;always s0
-let s0= some this/DaytimeLights & this/SignalOn |
-s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;always s0
-let s1= no this/AmbientLighting & this/SignalOn |
-s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;always s1
-let s2= this/LightRotarySwitch . (this/LightRotarySwitch <: state) in this/LRSOff |
-s2;s2;s2;s2;s2;s2;s2;s2;s2;s2;s2;s2;s2;s2;s2;s2;s2;always s2
-let s0= this/PitmanArmForthBack . (this/PitmanArmForthBack <: state) in this/ForthBackNeutral |
-s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;always s0
-let s0= this/PitmanArmUpDown . (this/PitmanArmUpDown <: state) in this/Upward7, s2= this/PitmanArmUpDown . (this/PitmanArmUpDown <: state) in this/UpDownNeutral, s3= this/PitmanArmUpDown . (this/PitmanArmUpDown <: state) in this/Upward5, s4= this/PitmanArmUpDown . (this/PitmanArmUpDown <: state) in this/Downward5 |
-s2;s2;s0;s0;s0;s2;s2;s2;s4;s2;s2;s2;s2;s3;s2;s2;s2;always s2
-let s0= some this/HazardWarningSwitchOn & this/SignalOn, s1= no this/HazardWarningSwitchOn & this/SignalOn |
-s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s0;s0;s0;s0;s0;s1;s1;always s1
-➃let s1= no this/DarknessModeSwitchOn & this/SignalOn |
-s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;always s1➃
-let s2= this/BrightnessSensor . (this/BrightnessSensor <: state) in this/Bright |
-s2;s2;s2;s2;s2;s2;s2;s2;s2;s2;s2;s2;s2;s2;s2;s2;s2;always s2
-let s1= no this/ReverseGear & this/SignalOn |
-s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;always s1
-let s1= this/VoltageBattery . (this/VoltageBattery <: state) in this/VoltageOk |
-s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;always s1
-let s1= this/SteeringAngle . (this/SteeringAngle <: state) in this/Middle |
-s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;always s1
-let s1= no this/OncommingTraffic & this/SignalOn |
-s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;always s1
-let s0= this/CameraState . (this/CameraState <: state) in this/Ready |
-s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;always s0
-➄some none➄
-➃some none➃
-➊some none➊
-after {
-	let s1= no this/BrakeLight & this/SignalOn |
-	s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;always s1
-	let s0= this/BlinkLeft . (this/Light <: state) in this/Full, s1= this/BlinkLeft . (this/Light <: state) in this/Off |
-	s1;s1;s1;s1;s1;s1;s1;s1;s0;s0;s1;s1;s0;s0;s0;s0;s1;always s1
-	let s0= this/BlinkRight . (this/Light <: state) in this/Full, s1= this/BlinkRight . (this/Light <: state) in this/Off |
-	s1;s1;s0;s1;s0;s0;s1;s1;s1;s1;s1;s1;s0;s0;s0;s0;s1;always s1
-	let s0= this/LowBeamLeft . (this/Light <: state) in this/Full, s1= this/LowBeamLeft . (this/Light <: state) in this/Off, s2= this/LowBeamLeft . (this/Light <: state) in this/Half |
-	s1;s0;s0;s0;s0;s0;s0;s0;s2;s2;s2;s2;s2;s2;s2;s2;s2;always s0
-	let s0= this/LowBeamRight . (this/Light <: state) in this/Full, s1= this/LowBeamRight . (this/Light <: state) in this/Off, s2= this/LowBeamRight . (this/Light <: state) in this/Half |
-	s1;s0;s2;s2;s2;s2;s2;s0;s0;s0;s0;s0;s2;s2;s2;s2;s2;always s0
-	let s0= this/TailLampLeft . (this/Light <: state) in this/Full, s1= this/TailLampLeft . (this/Light <: state) in this/Off |
-	// sequence seems wrong: at 15 should turn back on
-	s1;s0;s0;s0;s0;s0;s0;s0;s0;s0;s1;s1;s0;s0;s0;s0;s1;always s0
-	let s0= this/TailLampRight . (this/Light <: state) in this/Full, s1= this/TailLampRight . (this/Light <: state) in this/Off |
-	// sequence seems wrong: i) at 15 should turn back on; ii) at 10 secs is dark cycle of left blinking, switched to on
-	s1;s0;s0;s1;s0;s0;s1;s0;s0;s0;s0;s0;s0;s0;s0;s0;s1;always s0
-	let s1= no this/HighBeamOn & this/SignalOn |
-	s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;always s1
-	let s0= this/HighBeamRange . (this/HighBeamRange <: state) in this/HOff |
-	s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;always s0
-	let s0= this/HighBeamMotor . (this/HighBeamMotor <: state) in this/Near |
-	s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;always s0
-	let s1= no this/CorneringLightLeft & this/SignalOn |
-	s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;always s1
-	let s1= no this/CorneringLightRight & this/SignalOn |
-	s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;always s1
-	let s1= no this/ReverseLight & this/SignalOn |
-	s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;always s1
-}
-} for 16..22 Time
-
-run Seq8AutoGenerated {
-let s2= this/KeyState . (this/KeyState <: state) in this/KeyInIgnitionOnPosition, s0= this/KeyState . (this/KeyState <: state) in this/NoKeyInserted |
-s0;s2;s2;s2;s2;s2;always s2
-let s0= this/CurrentSpeed . (this/CurrentSpeed <: state) in this/Stopped |
-s0;s0;s0;s0;s0;s0;always s0
-let s0= some this/AllDoorsClosed & this/SignalOn |
-s0;s0;s0;s0;s0;s0;always s0
-let s1= no this/DaytimeLights & this/SignalOn |
-s1;s1;s1;s1;s1;s1;always s1
-let s1= no this/AmbientLighting & this/SignalOn |
-s1;s1;s1;s1;s1;s1;always s1
-let s0= this/LightRotarySwitch . (this/LightRotarySwitch <: state) in this/LRSOn, s2= this/LightRotarySwitch . (this/LightRotarySwitch <: state) in this/LRSOff |
-s2;s2;s2;s0;s0;s0;always s0
-let s1= this/PitmanArmForthBack . (this/PitmanArmForthBack <: state) in this/Backward, s2= this/PitmanArmForthBack . (this/PitmanArmForthBack <: state) in this/Forward, s0= this/PitmanArmForthBack . (this/PitmanArmForthBack <: state) in this/ForthBackNeutral |
-s0;s0;s1;s1;s0;s2;always s0
-let s2= this/PitmanArmUpDown . (this/PitmanArmUpDown <: state) in this/UpDownNeutral |
-s2;s2;s2;s2;s2;s2;always s2
-let s1= no this/HazardWarningSwitchOn & this/SignalOn |
-s1;s1;s1;s1;s1;s1;always s1
-➃let s1= no this/DarknessModeSwitchOn & this/SignalOn |
-s1;s1;s1;s1;s1;s1;always s1➃
-let s2= this/BrightnessSensor . (this/BrightnessSensor <: state) in this/Bright |
-s2;s2;s2;s2;s2;s2;always s2
-let s1= no this/ReverseGear & this/SignalOn |
-s1;s1;s1;s1;s1;s1;always s1
-let s1= this/VoltageBattery . (this/VoltageBattery <: state) in this/VoltageOk |
-s1;s1;s1;s1;s1;s1;always s1
-let s1= this/SteeringAngle . (this/SteeringAngle <: state) in this/Middle |
-s1;s1;s1;s1;s1;s1;always s1
-let s1= no this/OncommingTraffic & this/SignalOn |
-s1;s1;s1;s1;s1;s1;always s1
-let s0= this/CameraState . (this/CameraState <: state) in this/Ready |
-s0;s0;s0;s0;s0;s0;always s0
-➄some none➄
-➃some none➃
-➌some none➌
-after {
-	let s1= no this/BrakeLight & this/SignalOn |
-	s1;s1;s1;s1;s1;s1;always s1
-	let s1= this/BlinkLeft . (this/Blink <: state) in this/Off |
-	s1;s1;s1;s1;s1;s1;always s1
-	let s1= this/BlinkRight . (this/Blink <: state) in this/Off |
-	s1;s1;s1;s1;s1;s1;always s1
-	let s0= this/LowBeamLeft . (this/Beam <: state) in this/Full, s1= this/LowBeamLeft . (this/Beam <: state) in this/Off |
-	s1;s1;s1;s0;s0;s0;always s0
-	let s0= this/LowBeamRight . (this/Beam <: state) in this/Full, s1= this/LowBeamRight . (this/Beam <: state) in this/Off |
-	s1;s1;s1;s0;s0;s0;always s0
-	let s0= this/TailLampLeft . (this/Beam <: state) in this/Full, s1= this/TailLampLeft . (this/Beam <: state) in this/Off |
-	s1;s1;s1;s0;s0;s0;always s0
-	let s0= this/TailLampRight . (this/Beam <: state) in this/Full, s1= this/TailLampRight . (this/Beam <: state) in this/Off |
-	s1;s1;s1;s0;s0;s0;always s0
-	let s0= some this/HighBeamOn & this/SignalOn, s1= no this/HighBeamOn & this/SignalOn |
-	s1;s1;s1;s0;s1;s0;always s1
-	let s1= this/HighBeamRange . (this/HighBeamRange <: state) in this/HFull, s0= this/HighBeamRange . (this/HighBeamRange <: state) in this/HOff |
-	s0;s0;s0;s1;s0;s1;always s0
-	let s0= this/HighBeamMotor . (this/HighBeamMotor <: state) in this/Near, s2= this/HighBeamMotor . (this/HighBeamMotor <: state) in this/Far |
-	s0;s0;s0;s2;s0;s2;always s0
-	let s1= no this/CorneringLightLeft & this/SignalOn |
-	s1;s1;s1;s1;s1;s1;always s1
-	let s1= no this/CorneringLightRight & this/SignalOn |
-	s1;s1;s1;s1;s1;s1;always s1
-	let s1= no this/ReverseLight & this/SignalOn |
-	s1;s1;s1;s1;s1;s1;always s1
-}
-} for 6..20 Time
-
-run Seq9AutoGenerated {
-let s0= this/KeyState . (this/KeyState <: state) in this/NoKeyInserted, s2= this/KeyState . (this/KeyState <: state) in this/KeyInIgnitionOnPosition |
-s0;s2;s2;s2;s2;s2;s2;s2;s2;s2;s2;s2;s2;always s2
-let s2= this/CurrentSpeed . (this/CurrentSpeed <: state) in this/Regular, s3= this/CurrentSpeed . (this/CurrentSpeed <: state) in this/Fast, s0= this/CurrentSpeed . (this/CurrentSpeed <: state) in this/Stopped |
-s0;s0;s2;s2;s2;s3;s3;s3;s3;s3;s3;s3;s3;always s3
-let s0= some this/AllDoorsClosed & this/SignalOn |
-s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;always s0
-let s1= no this/DaytimeLights & this/SignalOn |
-s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;always s1
-let s1= no this/AmbientLighting & this/SignalOn |
-s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;always s1
-let s1= this/LightRotarySwitch . (this/LightRotarySwitch <: state) in this/LRSAuto, s2= this/LightRotarySwitch . (this/LightRotarySwitch <: state) in this/LRSOff |
-s2;s2;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;always s1
-let s1= this/PitmanArmForthBack . (this/PitmanArmForthBack <: state) in this/Backward, s0= this/PitmanArmForthBack . (this/PitmanArmForthBack <: state) in this/ForthBackNeutral |
-s0;s0;s0;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;always s1
-let s2= this/PitmanArmUpDown . (this/PitmanArmUpDown <: state) in this/UpDownNeutral |
-s2;s2;s2;s2;s2;s2;s2;s2;s2;s2;s2;s2;s2;always s2
-let s1= no this/HazardWarningSwitchOn & this/SignalOn |
-s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;always s1
-➃let s1= no this/DarknessModeSwitchOn & this/SignalOn |
-s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;always s1➃
-let s0= this/BrightnessSensor . (this/BrightnessSensor <: state) in this/Dark |
-s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;always s0
-let s1= no this/ReverseGear & this/SignalOn |
-s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;always s1
-let s1= this/VoltageBattery . (this/VoltageBattery <: state) in this/VoltageOk |
-s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;always s1
-let s1= this/SteeringAngle . (this/SteeringAngle <: state) in this/Middle |
-s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;always s1
-let s0= some this/OncommingTraffic & this/SignalOn, s1= no this/OncommingTraffic & this/SignalOn |
-s1;s1;s1;s1;s1;s1;s1;s1;s0;s0;s1;s1;s1;always s1
-let s0= this/CameraState . (this/CameraState <: state) in this/Ready |
-s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;always s0
-➄some none➄
-➃some none➃
-➌some none➌
-after {
-	let s1= no this/BrakeLight & this/SignalOn |
-	s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;always s1
-	let s1= this/BlinkLeft . (this/Light <: state) in this/Off |
-	s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;always s1
-	let s1= this/BlinkRight . (this/Light <: state) in this/Off |
-	s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;always s1
-	let s0= this/LowBeamLeft . (this/Light <: state) in this/Full, s1= this/LowBeamLeft . (this/Light <: state) in this/Off |
-	s1;s1;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;always s0
-	let s0= this/LowBeamRight . (this/Light <: state) in this/Full, s1= this/LowBeamRight . (this/Light <: state) in this/Off |
-	s1;s1;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;always s0
-	let s0= this/TailLampLeft . (this/Light <: state) in this/Full, s1= this/TailLampLeft . (this/Light <: state) in this/Off |
-	s1;s1;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;always s0
-	let s0= this/TailLampRight . (this/Light <: state) in this/Full, s1= this/TailLampRight . (this/Light <: state) in this/Off |
-	s1;s1;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;always s0
-	let s0= some this/HighBeamOn & this/SignalOn, s1= no this/HighBeamOn & this/SignalOn |
- 	s1;s1;s1;s0;s0;s0;s0;s0;s0;s0;s0;s0;s0;always s0
-	let s1= this/HighBeamRange . (this/HighBeamRange <: state) in this/HFull, s2= this/HighBeamRange . (this/HighBeamRange <: state) in this/HLow, s0= this/HighBeamRange . (this/HighBeamRange <: state) in this/HOff |
-	s0;s0;s0;s0;s0;s1;s1;s1;s2;s2;s2;s2;s1;always s1 // no support for arithmetics, so 3 states changed into s1
-	let s0= this/HighBeamMotor . (this/HighBeamMotor <: state) in this/Near, s2= this/HighBeamMotor . (this/HighBeamMotor <: state) in this/Far, s1= this/HighBeamMotor . (this/HighBeamMotor <: state) in this/Mid |
-	s0;s0;s0;s0;s0;s2;s2;s2;s0;s0;s0;s0;s2;always s2 // no support for arithmetics, so 3 states changed into s2, and all s1 into s0
-	let s1= no this/CorneringLightLeft & this/SignalOn |
-	s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;always s1
-	let s1= no this/CorneringLightRight & this/SignalOn |
-	s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;always s1
-	let s1= no this/ReverseLight & this/SignalOn |
-	s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;s1;always s1
-}
-} for 12..20 Time
 
 
 /** 
@@ -1871,7 +1280,7 @@ check ELS6 {
 		always ((DaytimeLights in SignalOn and BlinkLeft.state' in Full) implies LowBeamLeft.state' in Half)
 		always ((DaytimeLights in SignalOn and BlinkRight.state' in Full) implies LowBeamRight.state' in Half)		
 	}
-} with ➌ for 15 Time
+} for 15 Time
 
 check ELS7 {
 	always (HazardWarningSwitchOn not in SignalOn and KeyState.state in KeyInIgnitionOnPosition) implies {
@@ -1943,63 +1352,54 @@ check ELS18 { // abstracted: actual 3s duration
 } for 15 Time
 
 check ELS19 { // abstracted: actual 30s duration
-	always ((➃DarknessModeSwitchOn not in SignalOn'➃ and VoltageBattery.state' not in Subvoltage and AmbientLighting in SignalOn' and KeyState.state in KeyInIgnitionOnPosition and not KeyState.state' in KeyInIgnitionOnPosition and BrightnessSensor.state' = Dark) implies
+	always ((DarknessModeSwitchOn not in SignalOn' and VoltageBattery.state' not in Subvoltage and AmbientLighting in SignalOn' and KeyState.state in KeyInIgnitionOnPosition and not KeyState.state' in KeyInIgnitionOnPosition and BrightnessSensor.state' = Dark) implies
 		 LowBeam.state'' in Temp)
 
-	always ((➃DarknessModeSwitchOn not in SignalOn'➃ and VoltageBattery.state' not in Subvoltage and AmbientLighting in SignalOn' and KeyState.state' not in KeyInIgnitionOnPosition and AllDoorsClosed&SignalOn != AllDoorsClosed&SignalOn' and LowBeam.state' in Temp) implies
+	always ((DarknessModeSwitchOn not in SignalOn' and VoltageBattery.state' not in Subvoltage and AmbientLighting in SignalOn' and KeyState.state' not in KeyInIgnitionOnPosition and AllDoorsClosed&SignalOn != AllDoorsClosed&SignalOn' and LowBeam.state' in Temp) implies
 		 LowBeam.state'' in Temp)
 
-	always ((➃DarknessModeSwitchOn not in SignalOn'➃ and VoltageBattery.state' not in Subvoltage and AmbientLighting in SignalOn' and KeyState.state' not in KeyInIgnitionOnPosition and KeyState.state not in KeyState.state' and LowBeam.state' in Temp) implies
+	always ((DarknessModeSwitchOn not in SignalOn' and VoltageBattery.state' not in Subvoltage and AmbientLighting in SignalOn' and KeyState.state' not in KeyInIgnitionOnPosition and KeyState.state not in KeyState.state' and LowBeam.state' in Temp) implies
 		 LowBeam.state'' in Temp)
 } for 15 Time
 
 check ELS21 {
 	// ambient lights identified by Temp while engine off
 	always ((DarknessModeSwitchOn in SignalOn and KeyState.state not in KeyInIgnitionOnPosition) implies LowBeam.state' not in Temp)
-} with ➃ for 15 Time
+} for 15 Time
 
 check ELS22 {
-	// unless blinking in USA/Canada (ELS-23)
-	➂always ((LowBeamLeft.state not in Off or HighBeamOn in SignalOn) implies TailLampLeft.state not in Off)➂
-	➂always ((LowBeamRight.state not in Off or HighBeamOn in SignalOn) implies TailLampRight.state not in Off)➂
-
-
-	➌always ((LowBeamLeft.state not in Off or HighBeamOn in SignalOn) implies (TailLampLeft.state not in Off or BlinkLeft.state not in OffP))➌
-	➌always ((LowBeamRight.state not in Off or HighBeamOn in SignalOn) implies (TailLampRight.state not in Off or BlinkRight.state not in OffP))➌
+	always ((LowBeamLeft.state not in Off or HighBeamOn in SignalOn) implies (TailLampLeft.state not in Off or BlinkLeft.state not in OffP))
+	always ((LowBeamRight.state not in Off or HighBeamOn in SignalOn) implies (TailLampRight.state not in Off or BlinkRight.state not in OffP))
 } for 15 Time
 
 check ELS23 {
 	always BlinkLeft.state not in OffP implies TailLampLeft.state in BlinkLeft.state
 	always BlinkRight.state not in OffP implies TailLampRight.state in BlinkRight.state
-} with ➌ for 15 Time
+} for 15 Time
 
 // fade-out period has not been implemented (for simplicity)
 check ELS24 { // abstracted: actual 5s duration
 	// it was not clear whether "stopped" speed should be included, but would break sequence 1
-	always ((LowBeam.state in Full+Half and PitmanArmUpDown.state in Downward7 and CurrentSpeed.state in Slow and ➃DarknessModeSwitchOn not in SignalOn➃ and VoltageBattery.state not in Subvoltage) implies CorneringLightLeft in SignalOn')
-	always ((LowBeam.state in Full+Half and PitmanArmUpDown.state in Upward7 and CurrentSpeed.state in Slow and ➃DarknessModeSwitchOn not in SignalOn➃ and VoltageBattery.state not in Subvoltage) implies CorneringLightRight in SignalOn')
+	always ((LowBeam.state in Full+Half and PitmanArmUpDown.state in Downward7 and CurrentSpeed.state in Slow and DarknessModeSwitchOn not in SignalOn and VoltageBattery.state not in Subvoltage) implies CorneringLightLeft in SignalOn')
+	always ((LowBeam.state in Full+Half and PitmanArmUpDown.state in Upward7 and CurrentSpeed.state in Slow and DarknessModeSwitchOn not in SignalOn and VoltageBattery.state not in Subvoltage) implies CorneringLightRight in SignalOn')
 } for 15 Time
 
 check ELS25 {
-	always (DarknessModeSwitchOn in SignalOn implies no CorneringLightLeft&SignalOn')
-} with ➃ for 15 Time
+	always ((DarknessModeSwitchOn in SignalOn) implies no CorneringLightLeft&SignalOn')
+} for 15 Time
 
 check ELS26 {
-	always ((LowBeam.state in Full+Half and SteeringAngle.state = Left and CurrentSpeed.state in Slow and ➃DarknessModeSwitchOn not in SignalOn➃ and VoltageBattery.state not in Subvoltage) implies CorneringLightLeft in SignalOn')
-	always ((LowBeam.state in Full+Half and SteeringAngle.state = Right and CurrentSpeed.state in Slow and ➃DarknessModeSwitchOn not in SignalOn➃ and VoltageBattery.state not in Subvoltage) implies CorneringLightRight in SignalOn')
+	always ((LowBeam.state in Full+Half and SteeringAngle.state = Left and CurrentSpeed.state in Slow and DarknessModeSwitchOn not in SignalOn and VoltageBattery.state not in Subvoltage) implies CorneringLightLeft in SignalOn')
+	always ((LowBeam.state in Full+Half and SteeringAngle.state = Right and CurrentSpeed.state in Slow and DarknessModeSwitchOn not in SignalOn and VoltageBattery.state not in Subvoltage) implies CorneringLightRight in SignalOn')
 } for 15 Time
 
 check ELS27 {
-	always ((ReverseGear in SignalOn and ➃DarknessModeSwitchOn not in SignalOn➃ and VoltageBattery.state not in Subvoltage) implies CorneringLight in SignalOn')
+	always ((ReverseGear in SignalOn and DarknessModeSwitchOn not in SignalOn and VoltageBattery.state not in Subvoltage) implies CorneringLight in SignalOn')
 } for 15 Time
 
 check ELS28 {
-	// unless blinking in USA/Canada (ELS-23)
-	➂always ((KeyState.state in NoKeyInserted and LightRotarySwitch.state in LRSOn and PitmanArmUpDown.state in Downward7 and AmbientLighting not in SignalOn and VoltageBattery.state not in Subvoltage) implies LowBeamLeft.state'+TailLampLeft.state' in Low)➂
-	➂always ((KeyState.state in NoKeyInserted and LightRotarySwitch.state in LRSOn and PitmanArmUpDown.state in Upward7 and AmbientLighting not in SignalOn and VoltageBattery.state not in Subvoltage) implies LowBeamRight.state'+TailLampRight.state' in Low) ➂
-
-	➌always ((KeyState.state in NoKeyInserted and LightRotarySwitch.state in LRSOn and PitmanArmUpDown.state in Downward7 and AmbientLighting not in SignalOn and VoltageBattery.state not in Subvoltage) implies (LowBeamLeft.state'+TailLampLeft.state' in Low or BlinkLeft.state' not in OffP))➌
-	➌always ((KeyState.state in NoKeyInserted and LightRotarySwitch.state in LRSOn and PitmanArmUpDown.state in Upward7 and AmbientLighting not in SignalOn and VoltageBattery.state not in Subvoltage) implies (LowBeamRight.state'+TailLampRight.state' in Low or BlinkRight.state' not in OffP)) ➌
+	always ((KeyState.state in NoKeyInserted and LightRotarySwitch.state in LRSOn and PitmanArmUpDown.state in Downward7 and AmbientLighting not in SignalOn and VoltageBattery.state not in Subvoltage) implies (LowBeamLeft.state'+TailLampLeft.state' in Low or BlinkLeft.state' not in OffP))
+	always ((KeyState.state in NoKeyInserted and LightRotarySwitch.state in LRSOn and PitmanArmUpDown.state in Upward7 and AmbientLighting not in SignalOn and VoltageBattery.state not in Subvoltage) implies (LowBeamRight.state'+TailLampRight.state' in Low or BlinkRight.state' not in OffP)) 
 } for 15 Time
 
 // ELS29 refers to the concrete value of full beam intensity, abstracted
@@ -2144,7 +1544,7 @@ fun _oncommingtraffic : set Car {
 }
 
 fun _interface1 : univ -> univ {
-	(AmbientLighting+DaytimeLights) -> Menu + (➃DarknessModeSwitchOn➃+HazardWarningSwitchOn) -> UCP
+	(AmbientLighting+DaytimeLights) -> Menu + (DarknessModeSwitchOn+HazardWarningSwitchOn) -> UCP
 }
 
 fun _interface2 : univ -> Car {
