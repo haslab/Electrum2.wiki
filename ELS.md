@@ -46,3 +46,33 @@ Some of these sequences but with only the input signals defined are also availab
   * [Input sequence 1](ELS/isequence1.csv)
   * [Input sequence 2](ELS/isequence2.csv)
   * [Input sequence 3](ELS/isequence3.csv)
+
+### Scenario 1 - Normal light, no daytime light, no ambient light, day 
+
+![S1_0](ELS/images/s1_0.png)
+---
+![S1_1](ELS/images/s1_1.png)
+---
+![S1_2](ELS/images/s1_2.png)
+---
+![S1_3](ELS/images/s1_3.png)
+---
+![S1_4](ELS/images/s1_4.png)
+---
+![S1_5](ELS/images/s1_5.png)
+---
+![S1_6](ELS/images/s1_6.png)
+---
+![S1_7](ELS/images/s1_7.png)
+---
+![S1_8](ELS/images/s1_8.png)
+---
+![S1_9](ELS/images/s1_9.png)
+---
+![S1_10](ELS/images/s1_10.png)
+---
+![S1_11](ELS/images/s1_11.png)
+---
+![S1_12](ELS/images/s1_12.png)
+---
+![S1_13](ELS/images/s1_13.png)
