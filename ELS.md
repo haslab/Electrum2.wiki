@@ -80,3 +80,61 @@ Some of these sequences but with only the input signals defined are also availab
 ![S1_12](ELS/images/s1_12.png)
 ---
 ![S1_13](ELS/images/s1_13.png)
+---
+![S1_14](ELS/images/s1_14.png)
+---
+![S1_15](ELS/images/s1_15.png)
+---
+![S1_16](ELS/images/s1_16.png)
+---
+![S1_17](ELS/images/s1_17.png)
+
+### Scenario 2 - Normal light, no daytime light, ambient light, night
+
+### Scenario 3 - Normal light, daytime light, no ambient light, day
+
+### Scenario 4 - Normal light, daytime light, ambient light, night
+
+### Scenario 5 - Normal light, no daytime light, ambient light, night
+
+### Scenario 6 - Turn indicator, no daytime light
+
+### Scenario 7 - Turn indicator and Hazard light, daytime light
+
+### Scenario 8 - Manual high beam
+
+### Scenario 9 - Adaptive high beam, no cruise control  
+
+![S9_0](ELS/images/s9_0.png)
+---
+![S9_1](ELS/images/s9_1.png)
+---
+![S9_2](ELS/images/s9_2.png)
+---
+![S9_3](ELS/images/s9_3.png)
+---
+![S9_4](ELS/images/s9_4.png)
+---
+![S9_5](ELS/images/s9_5.png)
+---
+![S9_6](ELS/images/s9_6.png)
+---
+![S9_7](ELS/images/s9_7.png)
+---
+![S9_8](ELS/images/s9_8.png)
+---
+![S9_9](ELS/images/s9_9.png)
+---
+![S9_10](ELS/images/s9_10.png)
+---
+![S9_11](ELS/images/s9_11.png)
+---
+![S9_12](ELS/images/s9_12.png)
+---
+![S9_13](ELS/images/s9_13.png)
+---
+![S9_14](ELS/images/s9_14.png)
+---
+![S9_15](ELS/images/s9_15.png)
+---
+![S9_16](ELS/images/s9_16.png)
